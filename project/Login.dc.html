@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css">
+  <style>
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+    a{color:#6A5AE0;} a:hover{color:#B9B0FF;}
+    @keyframes waveDrift1 { 0%{transform:translate(0,0) scaleY(1);} 50%{transform:translate(-2%,3%) scaleY(1.12);} 100%{transform:translate(0,0) scaleY(1);} }
+    @keyframes waveDrift2 { 0%{transform:translate(0,0) scaleY(1);} 50%{transform:translate(3%,-4%) scaleY(1.15);} 100%{transform:translate(0,0) scaleY(1);} }
+    @keyframes waveDrift3 { 0%{transform:translate(0,0) scaleY(1);} 50%{transform:translate(-3%,-2%) scaleY(1.1);} 100%{transform:translate(0,0) scaleY(1);} }
+    @keyframes glowPulse { 0%,100%{opacity:.55;} 50%{opacity:.9;} }
+  </style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1B1440;padding:32px;box-sizing:border-box;">
+  <div style="width:100%;max-width:980px;background:#1B1440;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);display:flex;min-height:520px;">
+
+    <div style="width:340px;flex-shrink:0;display:flex;flex-direction:column;padding:40px 36px;position:relative;overflow:hidden;background:rgba(27,20,64,0.18);backdrop-filter:blur(2px);">
+      <img src="uploads/pasted-1787412769403-0.png" style="position:absolute;bottom:-30px;right:-60px;height:105%;opacity:0.14;pointer-events:none;"/>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:56px;">
+        <img src="uploads/liderman_sin_fondo.png" style="height:30px;"/>
+      </div>
+
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+        <div style="font-size:12px;color:#B9B0FF;letter-spacing:1px;margin-bottom:6px;">APP LIDERMAN</div>
+        <h2 style="margin:0 0 28px;font-size:22px;font-weight:700;color:#F3F0FF;">Ingreso a la plataforma</h2>
+
+        <label style="font-size:11px;color:#B9B0FF;">Usuario</label>
+        <div style="display:flex;align-items:center;gap:8px;background:#2A2166;border:1px solid #3C2C85;border-radius:10px;padding:10px 12px;margin:6px 0 16px;">
+          <i class="ri-user-3-line" style="color:#B9B0FF;"></i>
+          <input value="{{ username }}" onInput="{{ onUsername }}" placeholder="usuario.liderman" style="border:none;background:transparent;outline:none;color:#F3F0FF;font-size:13px;flex:1;"/>
+        </div>
+
+        <label style="font-size:11px;color:#B9B0FF;">Contraseña</label>
+        <div style="display:flex;align-items:center;gap:8px;background:#2A2166;border:1px solid #3C2C85;border-radius:10px;padding:10px 12px;margin:6px 0 8px;">
+          <i class="ri-lock-2-line" style="color:#B9B0FF;"></i>
+          <input type="{{ passwordType }}" value="{{ password }}" onInput="{{ onPassword }}" placeholder="••••••••" style="border:none;background:transparent;outline:none;color:#F3F0FF;font-size:13px;flex:1;"/>
+          <i class="{{ eyeIcon }}" onClick="{{ togglePassword }}" style="color:#B9B0FF;cursor:pointer;"></i>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#B9B0FF;cursor:pointer;">
+            <input type="checkbox" checked="{{ remember }}" onChange="{{ toggleRemember }}"/>Recordarme
+          </label>
+          <a href="#" style="font-size:11px;">¿Olvidó su contraseña?</a>
+        </div>
+
+        <button onClick="{{ onLogin }}" style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(90deg,#6A5AE0,#6A5AE0);color:#fff;font-size:13.5px;font-weight:700;cursor:pointer;">Ingresar</button>
+
+        <sc-if value="{{ showError }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:12px;font-size:11.5px;color:#f1556c;text-align:center;">Ingrese usuario y contraseña para continuar.</div>
+        </sc-if>
+      </div>
+
+      <div style="font-size:10px;color:#B9B0FF;text-align:center;">© 2026 Asevig Liderman Cia. Ltda.</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;background:#1B1440;">
+      <svg viewBox="0 0 600 700" style="position:absolute;inset:0;width:100%;height:100%;" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="wg1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#6A5AE0"/><stop offset="50%" stop-color="#B9B0FF"/><stop offset="100%" stop-color="#6A5AE0"/>
+          </linearGradient>
+          <linearGradient id="wg2" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#B9B0FF"/><stop offset="50%" stop-color="#B9B0FF"/><stop offset="100%" stop-color="#B9B0FF"/>
+          </linearGradient>
+          <linearGradient id="wg3" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#B9B0FF"/><stop offset="100%" stop-color="#6A5AE0"/>
+          </linearGradient>
+          <filter id="wblur"><feGaussianBlur stdDeviation="0.5"/></filter>
+        </defs>
+        <path d="M -50,420 C 100,340 180,520 320,440 C 460,360 500,220 650,260 L 650,750 L -50,750 Z" fill="url(#wg1)" opacity="1" filter="url(#wblur)" style="transform-origin:300px 500px;animation:waveDrift1 12s ease-in-out infinite;"/>
+        <path d="M -50,300 C 120,380 220,180 360,260 C 480,330 520,180 650,150 L 650,750 L -50,750 Z" fill="url(#wg2)" opacity="0.9" filter="url(#wblur)" style="transform-origin:300px 450px;animation:waveDrift2 16s ease-in-out infinite;"/>
+        <path d="M -50,500 C 150,460 250,620 400,540 C 500,490 560,600 650,560 L 650,750 L -50,750 Z" fill="url(#wg3)" opacity="0.8" filter="url(#wblur)" style="transform-origin:300px 550px;animation:waveDrift3 20s ease-in-out infinite;"/>
+      </svg>
+      <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,13,0) 45%,rgba(5,7,13,.7));"></div>
+      <div style="position:absolute;bottom:40px;left:40px;right:40px;">
+        <div style="width:40px;height:3px;background:#6A5AE0;margin-bottom:14px;border-radius:2px;animation:glowPulse 3s ease-in-out infinite;"></div>
+        <h1 style="margin:0;font-size:34px;font-weight:800;color:#fff;line-height:1.15;">Bienvenido a<br/>App Liderman.</h1>
+        <p style="margin:12px 0 0;font-size:12.5px;color:#F3F0FF;max-width:340px;">Monitoreo, bitácoras y control operativo en un solo ecosistema de información.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { username: '', password: '', showPassword: false, remember: true, showError: false };
+  onUsername = (e) => this.setState({ username: e.target.value, showError: false });
+  onPassword = (e) => this.setState({ password: e.target.value, showError: false });
+  togglePassword = () => this.setState(s => ({ showPassword: !s.showPassword }));
+  toggleRemember = () => this.setState(s => ({ remember: !s.remember }));
+  onLogin = () => {
+    if (!this.state.username.trim() || !this.state.password.trim()) {
+      this.setState({ showError: true });
+      return;
+    }
+    window.location.href = './SOC Dashboard.dc.html';
+  };
+  renderVals() {
+    const s = this.state;
+    return {
+      username: s.username, password: s.password, remember: s.remember, showError: s.showError,
+      passwordType: s.showPassword ? 'text' : 'password',
+      eyeIcon: s.showPassword ? 'ri-eye-off-line' : 'ri-eye-line',
+      onUsername: this.onUsername, onPassword: this.onPassword,
+      togglePassword: this.togglePassword, toggleRemember: this.toggleRemember,
+      onLogin: this.onLogin
+    };
+  }
+}
+
+</script>
+</body>
+</html>

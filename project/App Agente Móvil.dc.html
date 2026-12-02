@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css">
+  <script src="./image-slot.js"></script>
+  <style>
+    body{margin:0;background:#0B0F1A;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+    ::-webkit-scrollbar{width:0;height:0;}
+    @keyframes waveDriftM1 { 0%{transform:translate(0,0) scaleY(1);} 50%{transform:translate(-2%,3%) scaleY(1.12);} 100%{transform:translate(0,0) scaleY(1);} }
+    @keyframes waveDriftM2 { 0%{transform:translate(0,0) scaleY(1);} 50%{transform:translate(3%,-4%) scaleY(1.15);} 100%{transform:translate(0,0) scaleY(1);} }
+  </style>
+</helmet>
+
+<div style="min-height:100vh;background:#0B0F1A;padding:40px 16px;display:flex;flex-direction:column;align-items:center;gap:20px;">
+
+  <div style="display:flex;gap:6px;background:#1D2A44;border:1px solid #3C2C85;border-radius:10px;padding:4px;">
+    <button onClick="{{ onSetDevice.ios }}" style="{{ deviceBtnStyle.ios }}"><i class="ri-apple-fill" style="margin-right:5px;"></i>iOS</button>
+    <button onClick="{{ onSetDevice.android }}" style="{{ deviceBtnStyle.android }}"><i class="ri-android-fill" style="margin-right:5px;"></i>Android</button>
+  </div>
+
+  <div style="{{ bezelStyle }}">
+    <sc-if value="{{ isIos }}" hint-placeholder-val="{{ true }}">
+      <div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:26px;background:#000;border-radius:0 0 16px 16px;z-index:40;"></div>
+    </sc-if>
+    <div style="height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:13px;font-weight:600;color:#fff;">
+      <span>9:41</span>
+      <div style="display:flex;align-items:center;gap:4px;"><i class="ri-signal-wifi-fill" style="font-size:13px;"></i><i class="ri-battery-fill" style="font-size:15px;"></i></div>
+    </div>
+    <div style="flex:1;overflow-y:auto;background:#0B0F1A;color:#F3F0FF;font-size:13px;position:relative;">
+      <sc-if value="{{ showSyncBanner }}" hint-placeholder-val="{{ false }}">
+        <div style="position:sticky;top:0;z-index:50;padding:7px 14px;text-align:center;font-size:10.5px;font-weight:700;background:{{ syncBannerColor }};color:#0B0F1A;">{{ syncBannerText }}</div>
+      </sc-if>
+
+      <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+        <div style="position:relative;height:100%;background:#1B1440;overflow:hidden;display:flex;flex-direction:column;">
+          <div style="position:absolute;inset:0;">
+            <svg viewBox="0 0 400 500" style="position:absolute;inset:0;width:100%;height:100%;" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="mwg1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#6A5AE0"/><stop offset="50%" stop-color="#B9B0FF"/><stop offset="100%" stop-color="#6A5AE0"/>
+                </linearGradient>
+                <linearGradient id="mwg2" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#B9B0FF"/><stop offset="100%" stop-color="#B9B0FF"/>
+                </linearGradient>
+                <filter id="mwblur"><feGaussianBlur stdDeviation="0.5"/></filter>
+              </defs>
+              <path d="M -50,120 C 80,60 160,180 260,110 C 340,60 380,20 450,50 L 450,-50 L -50,-50 Z" fill="url(#mwg1)" opacity="0.9" filter="url(#mwblur)" style="transform-origin:200px 80px;animation:waveDriftM1 12s ease-in-out infinite;"/>
+              <path d="M -50,60 C 100,110 200,-20 300,40 C 360,80 400,10 450,-10 L 450,-50 L -50,-50 Z" fill="url(#mwg2)" opacity="0.8" filter="url(#mwblur)" style="transform-origin:200px 50px;animation:waveDriftM2 16s ease-in-out infinite;"/>
+            </svg>
+            <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,15,26,0) 30%,#0B0F1A 78%);"></div>
+          </div>
+
+          <div style="position:relative;flex:1;display:flex;flex-direction:column;padding:32px 26px;">
+            <div style="margin-top:20px;margin-bottom:auto;">
+              <img src="uploads/liderman_sin_fondo.png" style="height:26px;"/>
+              <div style="font-size:9px;letter-spacing:1.5px;color:#F3F0FF;opacity:.85;margin-top:6px;">APP LIDERMAN — ECOSISTEMA DE INFORMACIÓN</div>
+            </div>
+
+            <div style="margin-bottom:26px;">
+              <h1 style="margin:0;font-size:24px;font-weight:800;color:#fff;line-height:1.2;">Bienvenido a<br/>App Liderman.</h1>
+              <p style="margin:8px 0 0;font-size:11.5px;color:#F3F0FF;opacity:.85;">Monitoreo, bitácoras y control operativo en un solo ecosistema de información.</p>
+            </div>
+
+            <div style="background:rgba(27,20,64,0.6);backdrop-filter:blur(6px);border:1px solid #3C2C85;border-radius:16px;padding:20px;position:relative;overflow:hidden;">
+              <img src="uploads/pasted-1787502536697-0.png" style="position:absolute;bottom:-20px;right:-40px;height:120%;opacity:0.35;pointer-events:none;"/>
+              <label style="font-size:11px;color:#B9B0FF;">Usuario</label>
+              <div style="display:flex;align-items:center;gap:8px;background:#2A2166;border:1px solid #3C2C85;border-radius:10px;padding:10px 12px;margin:6px 0 14px;">
+                <i class="ri-user-3-line" style="color:#B9B0FF;"></i>
+                <input value="{{ loginUsername }}" onInput="{{ onLoginUsername }}" placeholder="usuario.liderman" style="border:none;background:transparent;outline:none;color:#F3F0FF;font-size:13px;flex:1;"/>
+              </div>
+              <label style="font-size:11px;color:#B9B0FF;">Contraseña</label>
+              <div style="display:flex;align-items:center;gap:8px;background:#2A2166;border:1px solid #3C2C85;border-radius:10px;padding:10px 12px;margin:6px 0 18px;">
+                <i class="ri-lock-2-line" style="color:#B9B0FF;"></i>
+                <input type="{{ loginPasswordType }}" value="{{ loginPassword }}" onInput="{{ onLoginPassword }}" placeholder="••••••••" style="border:none;background:transparent;outline:none;color:#F3F0FF;font-size:13px;flex:1;"/>
+                <i class="{{ loginEyeIcon }}" onClick="{{ toggleLoginPassword }}" style="color:#B9B0FF;cursor:pointer;"></i>
+              </div>
+              <button onClick="{{ doLogin }}" style="width:100%;padding:12px;border:none;border-radius:10px;background:#6A5AE0;color:#fff;font-size:13.5px;font-weight:700;cursor:pointer;">Ingresar</button>
+              <sc-if value="{{ loginError }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:10px;font-size:11px;color:#f1556c;text-align:center;">Ingrese usuario y contraseña para continuar.</div>
+              </sc-if>
+            </div>
+            <div style="font-size:9.5px;color:#B9B0FF;opacity:.7;text-align:center;margin-top:18px;">© 2026 Asevig Liderman Cia. Ltda.</div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isHome }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:20px 16px;position:relative;overflow:hidden;">
+          <img src="uploads/pasted-1787502536697-0.png" style="position:absolute;top:0;left:-75%;width:150%;height:calc(100% + 68px);object-fit:cover;opacity:0.1;pointer-events:none;z-index:0;"/>
+          <sc-if value="{{ isLiderZonal }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ openQrVisita }}" style="position:fixed;bottom:88px;right:20px;width:50px;height:50px;border-radius:50%;background:#6A5AE0;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.4);cursor:pointer;z-index:8;">
+              <i class="ri-qr-scan-2-line" style="font-size:22px;color:#fff;"></i>
+            </div>
+          </sc-if>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <img src="uploads/liderman_sin_fondo.png" style="height:26px;"/>
+          </div>
+          <div style="font-size:9px;letter-spacing:1.5px;color:#5f6b8a;margin-bottom:22px;">APP LIDERMAN — ECOSISTEMA DE INFORMACIÓN</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;position:relative;">
+            <div style="width:44px;height:44px;border-radius:50%;background:#6A5AE0;display:flex;align-items:center;justify-content:center;font-weight:700;">LC</div>
+            <div onClick="{{ toggleUserMenu }}" style="display:flex;align-items:center;gap:6px;cursor:pointer;flex:1;">
+              <div>
+                <div style="font-size:15px;font-weight:700;">{{ headerNombre }}</div>
+                <div style="font-size:11px;color:#B9B0FF;">{{ headerCargo }}</div>
+              </div>
+              <i class="ri-arrow-down-s-line" style="color:#B9B0FF;font-size:16px;"></i>
+            </div>
+            <sc-if value="{{ showUserMenu }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;top:48px;left:54px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;padding:6px;min-width:150px;box-shadow:0 8px 20px rgba(0,0,0,.4);z-index:20;">
+                <div onClick="{{ doLogout }}" style="padding:8px 10px;border-radius:6px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px;color:#f1556c;"><i class="ri-logout-box-line"></i>Cerrar Sesión</div>
+              </div>
+            </sc-if>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#1D2A44;border:1px solid #3C2C85;border-radius:14px;padding:14px;margin-bottom:18px;">
+            <div style="text-align:center;">
+              <div style="font-size:20px;font-weight:800;color:#16c98d;">{{ statCards.a.value }}</div>
+              <div style="font-size:9.5px;color:#B9B0FF;margin-top:2px;">{{ statCards.a.label }}</div>
+            </div>
+            <div style="text-align:center;border-left:1px solid #3C2C85;border-right:1px solid #3C2C85;">
+              <div style="font-size:20px;font-weight:800;color:#6A5AE0;">{{ statCards.b.value }}</div>
+              <div style="font-size:9.5px;color:#B9B0FF;margin-top:2px;">{{ statCards.b.label }}</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:20px;font-weight:800;color:#f6b93b;">{{ statCards.c.value }}</div>
+              <div style="font-size:9.5px;color:#B9B0FF;margin-top:2px;">{{ statCards.c.label }}</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px;">
+            <div onClick="{{ onPanico }}" style="background:#f1556c;border-radius:10px;padding:8px 6px;text-align:center;cursor:pointer;">
+              <i class="ri-phone-fill" style="font-size:15px;color:#fff;"></i>
+              <div style="font-size:8.5px;color:#fff;font-weight:700;margin-top:3px;">Pánico</div>
+            </div>
+            <div onClick="{{ onEmergencia }}" style="background:#f6b93b;border-radius:10px;padding:8px 6px;text-align:center;cursor:pointer;">
+              <i class="ri-alarm-warning-fill" style="font-size:15px;color:#1a1400;"></i>
+              <div style="font-size:8.5px;color:#1a1400;font-weight:700;margin-top:3px;">Emergencia</div>
+            </div>
+            <a href="{{ callHref }}" style="background:#6A5AE0;border-radius:10px;padding:8px 6px;text-align:center;cursor:pointer;text-decoration:none;display:block;">
+              <i class="ri-phone-line" style="font-size:15px;color:#fff;"></i>
+              <div style="font-size:8.5px;color:#fff;font-weight:700;margin-top:3px;">Llamada</div>
+            </a>
+          </div>
+
+          <sc-if value="{{ actionMsg }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#1D2A44;border:1px solid #f1556c;border-radius:10px;padding:10px 12px;margin-bottom:16px;font-size:11.5px;color:#f1556c;">{{ actionMsg }}</div>
+          </sc-if>
+
+          <sc-if value="{{ isLiderZonal }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:11px;color:#B9B0FF;margin-bottom:8px;">Agentes Asignados</div>
+            <div style="display:flex;gap:8px;margin-bottom:14px;">
+              <select value="{{ zonalFiltroCliente }}" onChange="{{ onZonalFiltroCliente }}" style="flex:1;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:9px;color:#F3F0FF;font-size:11.5px;">
+                <option value="">Cliente</option>
+                <sc-for list="{{ zonalClientesOptions }}" as="c" hint-placeholder-count="3"><option value="{{ c.id }}">{{ c.nombre }}</option></sc-for>
+              </select>
+              <select value="{{ zonalFiltroUnidad }}" onChange="{{ onZonalFiltroUnidad }}" style="flex:1;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:9px;color:#F3F0FF;font-size:11.5px;">
+                <option value="">Unidad</option>
+                <sc-for list="{{ zonalUnidadesOptions }}" as="u" hint-placeholder-count="2"><option value="{{ u }}">{{ u }}</option></sc-for>
+              </select>
+            </div>
+            <sc-if value="{{ zonalFiltroUnidad }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:16px;">
+                <sc-for list="{{ zonalAgentesFiltrados }}" as="ag" hint-placeholder-count="3">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:5px;width:64px;">
+                    <div style="width:52px;height:52px;border-radius:50%;background:{{ ag.avatarBg }};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;">{{ ag.iniciales }}</div>
+                    <div style="font-size:9.5px;text-align:center;line-height:1.2;">{{ ag.nombre }}</div>
+                    <span style="{{ ag.estadoDotStyle }}"></span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </sc-if>
+          <sc-if value="{{ isAgenteRol }}" hint-placeholder-val="{{ true }}">
+            <div style="font-size:11px;color:#B9B0FF;margin-bottom:8px;">Personal dentro de las instalaciones</div>
+            <input value="{{ onSiteSearch }}" onInput="{{ onOnSiteSearch }}" placeholder="Buscar por nombre o cédula..." style="width:100%;margin-bottom:10px;padding:9px 12px;background:#1D2A44;border:1px solid #3C2C85;border-radius:10px;color:#F3F0FF;font-size:12px;box-sizing:border-box;"/>
+          <sc-for list="{{ onSiteRows }}" as="p" hint-placeholder-count="3">
+            <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;">
+              <div style="width:34px;height:34px;border-radius:50%;background:{{ p.bg }};display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="{{ p.icon }}" style="font-size:15px;color:{{ p.color }};"></i></div>
+              <div style="flex:1;">
+                <div style="font-size:12.5px;font-weight:700;">{{ p.nombre }}</div>
+                <div style="font-size:10px;color:#B9B0FF;">{{ p.area }} · CI {{ p.cedula }}</div>
+              </div>
+              <span style="font-size:9px;color:#B9B0FF;">{{ p.hora }}</span>
+            </div>
+          </sc-for>
+          <sc-if value="{{ noOnSiteRows }}" hint-placeholder-val="{{ false }}">
+            <div style="text-align:center;padding:24px 10px;color:#5f6b8a;font-size:11.5px;">Nadie coincide con la búsqueda.</div>
+          </sc-if>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isGeneral }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position:sticky;top:0;background:#0B0F1A;padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;z-index:5;">
+            <i class="ri-arrow-left-line" onClick="{{ goHome }}" style="font-size:18px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Bitácora General</div>
+          </div>
+          <div style="padding:14px 16px;">
+            <sc-for list="{{ generalRows }}" as="v" hint-placeholder-count="2">
+              <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:12px;padding:12px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:start;">
+                  <div>
+                    <div style="font-size:13px;font-weight:700;">{{ v.nombres }}</div>
+                    <div style="font-size:10.5px;color:#B9B0FF;margin-top:2px;">{{ v.empresa }} · Visita a {{ v.responsable }}</div>
+                    <div style="font-size:10.5px;color:#B9B0FF;">Área: {{ v.area }}</div>
+                    <div style="font-size:10px;color:#B9B0FF;margin-top:4px;">Ingreso {{ v.horaIngreso }}<sc-if value="{{ v.horaSalida }}" hint-placeholder-val="{{ false }}"> · Salida {{ v.horaSalida }}</sc-if></div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:end;gap:6px;">
+                    <span style="{{ v.badgeStyle }}">{{ v.badgeLabel }}</span>
+                    <sc-if value="{{ v.showEye }}" hint-placeholder-val="{{ true }}">
+                      <i class="ri-eye-line" onClick="{{ v.onSalida }}" style="font-size:18px;color:#6A5AE0;cursor:pointer;"></i>
+                    </sc-if>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ noGeneralRows }}" hint-placeholder-val="{{ false }}">
+              <div style="text-align:center;padding:40px 10px;color:#5f6b8a;font-size:12px;">Sin visitantes registrados hoy.</div>
+            </sc-if>
+          </div>
+          <div onClick="{{ openGeneralForm }}" style="position:fixed;bottom:24px;right:24px;width:52px;height:52px;border-radius:50%;background:#6A5AE0;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.4);cursor:pointer;">
+            <i class="ri-add-line" style="font-size:24px;color:#fff;"></i>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isHorarios }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position:sticky;top:0;background:#0B0F1A;padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;z-index:5;">
+            <i class="ri-arrow-left-line" onClick="{{ goHome }}" style="font-size:18px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Mi Horario</div>
+          </div>
+          <div style="padding:16px;">
+            <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:12px;padding:14px;margin-bottom:14px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:11px;">
+                <div><span style="color:#B9B0FF;">Cliente:</span> <strong>{{ miUnidad.cliente }}</strong></div>
+                <div><span style="color:#B9B0FF;">Nominativo:</span> <strong>{{ miUnidad.nominativo }}</strong></div>
+                <div><span style="color:#B9B0FF;">Zona:</span> {{ miUnidad.zona }}</div>
+                <div><span style="color:#B9B0FF;">Servicio:</span> {{ miUnidad.servicio }}</div>
+              </div>
+            </div>
+            <div style="font-size:10.5px;color:#B9B0FF;margin-bottom:8px;">Solo se muestra el horario de tu unidad asignada.</div>
+            <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:10px;padding:12px;overflow-x:auto;">
+              <table style="border-collapse:collapse;font-size:10.5px;white-space:nowrap;">
+                <thead>
+                  <tr>
+                    <th style="position:sticky;left:0;background:#1D2A44;text-align:left;padding:4px 8px;color:#B9B0FF;border-bottom:1px solid #3C2C85;">Colaborador</th>
+                    <sc-for list="{{ miHorarioDias }}" as="d" hint-placeholder-count="7">
+                      <th style="text-align:center;padding:4px 6px;color:#B9B0FF;font-size:9px;border-bottom:1px solid #3C2C85;">{{ d.dayName }}<br/>{{ d.dayNum }}</th>
+                    </sc-for>
+                  </tr>
+                </thead>
+                <tbody>
+                  <sc-for list="{{ miUnidadEmpleados }}" as="emp" hint-placeholder-count="4">
+                    <tr>
+                      <td style="position:sticky;left:0;background:#1D2A44;padding:4px 8px;font-weight:700;">{{ emp.nombre }}</td>
+                      <sc-for list="{{ emp.codes }}" as="d" hint-placeholder-count="7">
+                        <td style="text-align:center;padding:4px;"><span style="{{ d.style }}">{{ d.code }}</span></td>
+                      </sc-for>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="font-size:11px;color:#B9B0FF;margin:16px 0 8px;">Mi resumen del mes</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+              <sc-for list="{{ miResumenMes }}" as="r" hint-placeholder-count="6">
+                <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:10px;padding:10px;text-align:center;">
+                  <div style="font-size:18px;font-weight:800;color:{{ r.color }};">{{ r.count }}</div>
+                  <div style="font-size:9px;color:#B9B0FF;margin-top:2px;">{{ r.label }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isIncidencias }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position:sticky;top:0;background:#0B0F1A;padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;z-index:5;">
+            <i class="ri-arrow-left-line" onClick="{{ goHome }}" style="font-size:18px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Incidencias</div>
+          </div>
+          <div style="padding:14px 16px;">
+            <sc-for list="{{ incidenciasRows }}" as="inc" hint-placeholder-count="2">
+              <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:12px;padding:12px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:start;">
+                  <div style="flex:1;">
+                    <div style="font-size:13px;font-weight:700;">{{ inc.asunto }}</div>
+                    <div style="font-size:10.5px;color:#B9B0FF;margin-top:2px;">{{ inc.categoria }} · {{ inc.subcategoria }}</div>
+                    <div style="font-size:10.5px;color:#B9B0FF;">{{ inc.departamento }} · {{ inc.area }}</div>
+                    <div style="font-size:10px;color:#B9B0FF;margin-top:4px;">{{ inc.hora }}</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:end;gap:6px;">
+                    <span style="{{ inc.prioridadStyle }}">{{ inc.prioridad }}</span>
+                    <span style="{{ inc.estadoStyle }}">{{ inc.estado }}</span>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ noIncidencias }}" hint-placeholder-val="{{ false }}">
+              <div style="text-align:center;padding:30px 10px;color:#5f6b8a;font-size:12px;">Sin incidencias registradas hoy.</div>
+            </sc-if>
+          </div>
+          <div onClick="{{ openIncidenciaForm }}" style="position:fixed;bottom:24px;right:24px;width:52px;height:52px;border-radius:50%;background:#f1556c;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.4);cursor:pointer;">
+            <i class="ri-add-line" style="font-size:24px;color:#fff;"></i>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showIncidenciaForm }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;background:#0B0F1A;z-index:30;overflow-y:auto;">
+          <div style="padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;">
+            <i class="ri-close-line" onClick="{{ closeIncidenciaForm }}" style="font-size:20px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Nueva Incidencia</div>
+          </div>
+          <div style="padding:16px;">
+            <label style="font-size:11px;color:#B9B0FF;">Asunto</label>
+            <input value="{{ incForm.asunto }}" onInput="{{ onIncField.asunto }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+
+            <label style="font-size:11px;color:#B9B0FF;">Categoría</label>
+            <select value="{{ incForm.categoriaId }}" onChange="{{ onIncField.categoriaId }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;">
+              <option value="">Seleccionar categoría</option>
+              <sc-for list="{{ categoriaOptions }}" as="c" hint-placeholder-count="3">
+                <option value="{{ c.id }}">{{ c.nombre }}</option>
+              </sc-for>
+            </select>
+
+            <label style="font-size:11px;color:#B9B0FF;">Subcategoría</label>
+            <select value="{{ incForm.subcategoriaId }}" onChange="{{ onIncField.subcategoriaId }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;">
+              <option value="">Seleccionar subcategoría</option>
+              <sc-for list="{{ subcategoriaOptions }}" as="sc" hint-placeholder-count="2">
+                <option value="{{ sc.id }}">{{ sc.nombre }}</option>
+              </sc-for>
+            </select>
+
+            <sc-if value="{{ incForm.prioridad }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-bottom:10px;"><span style="font-size:11px;color:#B9B0FF;">Prioridad asignada: </span><span style="{{ incPrioridadStyle }}">{{ incForm.prioridad }}</span></div>
+            </sc-if>
+
+            <label style="font-size:11px;color:#B9B0FF;">Departamento</label>
+            <select value="{{ incForm.departamento }}" onChange="{{ onIncField.departamento }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;">
+              <option value="">Seleccionar departamento</option>
+              <option value="Administrativa">Administrativa</option>
+              <option value="Operativa">Operativa</option>
+            </select>
+
+            <label style="font-size:11px;color:#B9B0FF;">Área</label>
+            <select value="{{ incForm.areaId }}" onChange="{{ onIncField.areaId }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;">
+              <option value="">Seleccionar área</option>
+              <sc-for list="{{ areaOptions }}" as="a" hint-placeholder-count="4">
+                <option value="{{ a.id }}">{{ a.nombre }}</option>
+              </sc-for>
+            </select>
+
+            <label style="font-size:11px;color:#B9B0FF;display:flex;justify-content:space-between;"><span>Comentario</span><span>{{ incForm.commentCount }}/500</span></label>
+            <textarea value="{{ incForm.comentario }}" onInput="{{ onIncField.comentario }}" maxlength="500" rows="4" style="width:100%;margin:4px 0 12px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;resize:vertical;"></textarea>
+
+            <label style="font-size:11px;color:#B9B0FF;">Fotografías (3) — se abre la cámara</label>
+            <div style="display:flex;gap:6px;margin:6px 0 16px;">
+              <sc-for list="{{ incFotoSlots }}" as="ph" hint-placeholder-count="3">
+                <label style="width:64px;height:64px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#1D2A44;border:1px dashed #3C2C85;cursor:pointer;position:relative;">
+                  <sc-if value="{{ ph.hasPhoto }}" hint-placeholder-val="{{ false }}"><img ref="{{ ph.imgRef }}" style="width:100%;height:100%;object-fit:cover;"/></sc-if>
+                  <sc-if value="{{ ph.noPhoto }}" hint-placeholder-val="{{ true }}"><i class="ri-camera-fill" style="font-size:18px;color:#B9B0FF;"></i></sc-if>
+                  <input type="file" accept="image/*" capture="environment" onChange="{{ ph.onChange }}" style="display:none;"/>
+                </label>
+              </sc-for>
+            </div>
+
+            <button onClick="{{ saveIncidencia }}" style="width:100%;padding:12px;border:none;border-radius:10px;background:#f1556c;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Registrar Incidencia</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isEmpresas }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position:sticky;top:0;background:#0B0F1A;padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;z-index:5;">
+            <i class="ri-arrow-left-line" onClick="{{ activeEmpresa ? closeEmpresa : goHome }}" style="font-size:18px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">{{ empresasHeaderTitle }}</div>
+          </div>
+          <sc-if value="{{ isEmpresasGrid }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:16px;">
+              <sc-for list="{{ empresasCards }}" as="emp" hint-placeholder-count="3">
+                <div onClick="{{ emp.onOpen }}" style="background:#1D2A44;border:1px solid #3C2C85;border-radius:12px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;text-align:center;">
+                  <div style="width:44px;height:44px;border-radius:50%;background:#6A5AE0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;">{{ emp.iniciales }}</div>
+                  <div style="font-size:10.5px;font-weight:600;line-height:1.2;">{{ emp.nombre }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ activeEmpresa }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:16px;">
+              <sc-for list="{{ activeEmpresa.agentes }}" as="ag" hint-placeholder-count="2">
+                <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:12px;padding:12px;margin-bottom:10px;">
+                  <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:8px;">
+                    <span style="font-size:13px;font-weight:700;">{{ ag.nombre }}</span>
+                    <span style="{{ ag.estadoBadgeStyle }}">{{ ag.estado }}</span>
+                  </div>
+                  <div style="display:flex;gap:14px;margin-bottom:6px;">
+                    <div style="font-size:10.5px;color:#16c98d;">{{ ag.marcacionesFinalizadas }} rondas hechas</div>
+                    <div style="font-size:10.5px;color:#f1556c;">{{ ag.marcacionesNoFinalizadas }} no hechas</div>
+                  </div>
+                  <sc-if value="{{ ag.tienePuntosPendientes }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-size:10px;color:#f1556c;">Puntos sin marcar: {{ ag.puntosNoMarcadosTexto }}</div>
+                  </sc-if>
+                </div>
+              </sc-for>
+              <div style="background:#1D2A44;border:1px solid #f1556c;border-radius:10px;padding:12px;margin-top:6px;display:flex;align-items:center;gap:10px;">
+                <i class="ri-error-warning-line" style="font-size:20px;color:#f1556c;"></i>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:#f1556c;">{{ activeEmpresa.incidenciasPendientes }} incidencia(s) pendiente(s)</div>
+                  <div style="font-size:10px;color:#B9B0FF;">Por revisión en esta empresa</div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isIncidenciasZonal }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position:sticky;top:0;background:#0B0F1A;padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;z-index:5;">
+            <i class="ri-arrow-left-line" onClick="{{ goHome }}" style="font-size:18px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Incidencias del Equipo</div>
+          </div>
+          <div style="padding:14px 16px;">
+            <sc-for list="{{ incZonalRows }}" as="i" hint-placeholder-count="2">
+              <div onClick="{{ i.onOpen }}" style="background:#1D2A44;border:1px solid #3C2C85;border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer;">
+                <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:4px;">
+                  <span style="font-size:13px;font-weight:700;">{{ i.asunto }}</span>
+                  <span style="{{ i.badgeStyle }}">{{ i.estado }}</span>
+                </div>
+                <div style="font-size:10.5px;color:#B9B0FF;">Agente: {{ i.agente }} · {{ i.fecha }} {{ i.hora }}</div>
+                <div style="font-size:10.5px;color:#B9B0FF;margin-top:2px;">{{ i.comentario }}</div>
+                <sc-if value="{{ i.fechaRevision }}" hint-placeholder-val="{{ false }}">
+                  <div style="font-size:10px;color:#5f6b8a;margin-top:6px;">Revisada {{ i.fechaRevision }} por {{ i.supervisorRevision }}</div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ activeIncZonal }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;background:#0B0F1A;z-index:30;overflow-y:auto;">
+          <div style="padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;">
+            <i class="ri-close-line" onClick="{{ closeIncZonal }}" style="font-size:20px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Detalle de Incidencia</div>
+          </div>
+          <div style="padding:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:10px;">
+              <span style="font-size:15px;font-weight:700;">{{ activeIncZonal.asunto }}</span>
+              <span style="{{ activeIncZonal.badgeStyle }}">{{ activeIncZonal.estado }}</span>
+            </div>
+            <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:10px;padding:12px;margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #3C2C85;"><span style="font-size:11px;color:#B9B0FF;">Agente</span><span style="font-size:12px;font-weight:600;">{{ activeIncZonal.agente }}</span></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #3C2C85;"><span style="font-size:11px;color:#B9B0FF;">Categoría</span><span style="font-size:12px;font-weight:600;">{{ activeIncZonal.categoria }}</span></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #3C2C85;"><span style="font-size:11px;color:#B9B0FF;">Prioridad</span><span style="font-size:12px;font-weight:600;">{{ activeIncZonal.prioridad }}</span></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #3C2C85;"><span style="font-size:11px;color:#B9B0FF;">Área</span><span style="font-size:12px;font-weight:600;">{{ activeIncZonal.area }}</span></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;"><span style="font-size:11px;color:#B9B0FF;">Fecha / Hora</span><span style="font-size:12px;font-weight:600;">{{ activeIncZonal.fecha }} {{ activeIncZonal.hora }}</span></div>
+            </div>
+            <div style="font-size:11px;color:#B9B0FF;margin-bottom:6px;">Comentario</div>
+            <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:10px;padding:12px;font-size:12.5px;margin-bottom:16px;">{{ activeIncZonal.comentario }}</div>
+            <div style="font-size:11px;color:#B9B0FF;margin-bottom:8px;">Fotografías</div>
+            <div style="display:flex;gap:8px;margin-bottom:18px;">
+              <sc-for list="{{ activeIncZonal.fotos }}" as="f" hint-placeholder-count="0">
+                <div style="width:76px;height:76px;border-radius:9px;background:#1D2A44;border:1px solid #3C2C85;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+                  <img src="{{ f }}" style="width:100%;height:100%;object-fit:cover;"/>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ activeIncZonal.showRevisar }}" hint-placeholder-val="{{ true }}">
+              <label style="font-size:11px;color:#B9B0FF;">Observación del Líder Zonal</label>
+              <textarea value="{{ incZonalObs }}" onInput="{{ onIncZonalObs }}" maxlength="500" rows="3" placeholder="Máximo 500 caracteres" style="width:100%;margin:4px 0 4px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;resize:vertical;"></textarea>
+              <div style="text-align:right;font-size:9.5px;color:#5f6b8a;margin-bottom:8px;">{{ incZonalObsCount }}/500</div>
+              <div style="display:flex;gap:6px;margin-bottom:12px;">
+                <div style="width:64px;height:64px;"><image-slot id="inc-zonal-foto-1" placeholder="Foto 1" shape="rounded"></image-slot></div>
+                <div style="width:64px;height:64px;"><image-slot id="inc-zonal-foto-2" placeholder="Foto 2" shape="rounded"></image-slot></div>
+                <div style="width:64px;height:64px;"><image-slot id="inc-zonal-foto-3" placeholder="Foto 3" shape="rounded"></image-slot></div>
+              </div>
+              <button onClick="{{ activeIncZonal.onRevisar }}" style="width:100%;padding:12px;border:none;border-radius:10px;background:#16c98d;color:#04231a;font-size:13px;font-weight:700;cursor:pointer;">Concluido / Revisado</button>
+            </sc-if>
+            <sc-if value="{{ activeIncZonal.observacionZonal }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:10px;padding:12px;">
+                <div style="font-size:10.5px;color:#B9B0FF;margin-bottom:4px;">Observación del Líder Zonal</div>
+                <div style="font-size:12px;">{{ activeIncZonal.observacionZonal }}</div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ activeIncZonal.fechaRevision }}" hint-placeholder-val="{{ false }}">
+              <div style="text-align:center;font-size:11px;color:#5f6b8a;margin-top:10px;">Revisada {{ activeIncZonal.fechaRevision }} por {{ activeIncZonal.supervisorRevision }}</div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showQrVisita }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;background:#000;z-index:30;display:flex;flex-direction:column;">
+          <div style="padding:16px;display:flex;align-items:center;gap:10px;">
+            <i class="ri-close-line" onClick="{{ closeQrVisita }}" style="font-size:20px;color:#fff;cursor:pointer;"></i>
+            <div style="font-size:13px;font-weight:700;color:#fff;">{{ qrVisitaTitle }}</div>
+          </div>
+          <sc-if value="{{ qrVisitaStep === 'scan' }}" hint-placeholder-val="{{ true }}">
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+              <div style="width:220px;height:220px;border:3px solid #6A5AE0;border-radius:16px;position:relative;">
+                <div style="position:absolute;top:0;left:0;width:100%;height:2px;background:#6A5AE0;box-shadow:0 0 12px #6A5AE0;"></div>
+              </div>
+            </div>
+            <div style="padding:24px;">
+              <button onClick="{{ simulateQrVisita }}" style="width:100%;padding:12px;border:none;border-radius:10px;background:#6A5AE0;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Simular Escaneo</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ qrVisitaStep === 'warning' }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:14px;">
+              <i class="ri-time-line" style="font-size:44px;color:#f6b93b;"></i>
+              <div style="color:#fff;font-size:13px;text-align:center;">Aún no han pasado 15 minutos desde tu ingreso a esta unidad ({{ qrVisitaMinutos }} min). ¿Deseas continuar con el registro de salida de todas formas?</div>
+              <div style="display:flex;gap:10px;width:100%;">
+                <button onClick="{{ closeQrVisita }}" style="flex:1;padding:11px;border:1px solid #3C2C85;border-radius:9px;background:transparent;color:#B9B0FF;font-size:12.5px;font-weight:600;cursor:pointer;">Cancelar</button>
+                <button onClick="{{ confirmQrVisitaSalida }}" style="flex:1;padding:11px;border:none;border-radius:9px;background:#f6b93b;color:#241a04;font-size:12.5px;font-weight:700;cursor:pointer;">Sí, continuar</button>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isEmpleados }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position:sticky;top:0;background:#0B0F1A;padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;z-index:5;">
+            <i class="ri-arrow-left-line" onClick="{{ goHome }}" style="font-size:18px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;flex:1;">Empleados del Cliente</div>
+            <i class="ri-qr-scan-2-line" onClick="{{ openEmpScan }}" style="font-size:20px;color:#16c98d;cursor:pointer;"></i>
+          </div>
+          <div style="padding:12px 16px 0;">
+            <input value="{{ empSearch }}" onInput="{{ onEmpSearch }}" placeholder="Buscar por nombre..." style="width:100%;padding:9px 12px;background:#1D2A44;border:1px solid #3C2C85;border-radius:9px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+          </div>
+          <div style="padding:12px 16px;">
+            <sc-for list="{{ empRows }}" as="e" hint-placeholder-count="3">
+              <div onClick="{{ e.onToggle }}" style="background:#1D2A44;border:1px solid {{ e.borderColor }};border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer;">
+                <div style="display:flex;justify-content:space-between;align-items:start;">
+                  <div>
+                    <div style="font-size:13px;font-weight:700;">{{ e.nombres }}</div>
+                    <div style="font-size:10.5px;color:#B9B0FF;">{{ e.cargo }} · {{ e.area }}</div>
+                    <div style="font-size:10px;color:#5f6b8a;margin-top:2px;">Depto: {{ e.departamento }} · Jefe inmediato: {{ e.jefeInmediato }}</div>
+                    <sc-if value="{{ e.horaIngreso }}" hint-placeholder-val="{{ false }}">
+                      <div style="font-size:10px;color:#5f6b8a;margin-top:3px;">Ingresó {{ e.horaIngreso }}<sc-if value="{{ e.horaSalida }}" hint-placeholder-val="{{ false }}"> · Salió {{ e.horaSalida }}</sc-if></div>
+                    </sc-if>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:end;gap:5px;">
+                    <span style="{{ e.estadoBadgeStyle }}">{{ e.estado }}</span>
+                    <span style="{{ e.accesoBadgeStyle }}"><i class="{{ e.accesoIcon }}" style="margin-right:3px;"></i>{{ e.accesoLabel }}</span>
+                  </div>
+                </div>
+                <sc-if value="{{ e.accesoPermitido }}" hint-placeholder-val="{{ true }}">
+                  <div style="margin-top:8px;font-size:10px;color:#6A5AE0;font-weight:600;">{{ e.accionLabel }}</div>
+                </sc-if>
+              </div>
+            </sc-for>
+            <sc-if value="{{ noEmpRows }}" hint-placeholder-val="{{ false }}">
+              <div style="text-align:center;padding:30px;color:#5f6b8a;font-size:12px;">Sin empleados registrados.</div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showEmpScan }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;background:#000;z-index:30;display:flex;flex-direction:column;">
+          <div style="padding:16px;display:flex;align-items:center;gap:10px;">
+            <i class="ri-close-line" onClick="{{ closeEmpScan }}" style="font-size:20px;color:#fff;cursor:pointer;"></i>
+            <div style="font-size:13px;font-weight:700;color:#fff;">Escanear QR de Empleado</div>
+          </div>
+          <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+            <div style="width:220px;height:220px;border:3px solid #16c98d;border-radius:16px;position:relative;">
+              <div style="position:absolute;top:0;left:0;width:100%;height:2px;background:#16c98d;box-shadow:0 0 12px #16c98d;"></div>
+            </div>
+          </div>
+          <div style="padding:24px;">
+            <button onClick="{{ simulateEmpScan }}" style="width:100%;padding:12px;border:none;border-radius:10px;background:#16c98d;color:#04231a;font-size:13px;font-weight:700;cursor:pointer;">Simular Escaneo</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isLiderbot }}" hint-placeholder-val="{{ false }}">
+        <div style="height:100%;display:flex;flex-direction:column;">
+          <div style="position:sticky;top:0;background:#0B0F1A;padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;z-index:5;">
+            <i class="ri-arrow-left-line" onClick="{{ goHome }}" style="font-size:18px;cursor:pointer;"></i>
+            <div style="width:30px;height:30px;border-radius:50%;background:#16c98d26;display:flex;align-items:center;justify-content:center;"><i class="ri-robot-2-line" style="font-size:16px;color:#16c98d;"></i></div>
+            <div>
+              <div style="font-size:14px;font-weight:700;">Liderbot</div>
+              <div style="font-size:9.5px;color:#16c98d;">En línea</div>
+            </div>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;">
+            <div style="max-width:80%;padding:9px 12px;border-radius:10px;font-size:12.5px;line-height:1.4;background:#16c98d1f;align-self:flex-start;">Hola Luis 👋 Soy Liderbot, tu asistente virtual. ¿En qué puedo ayudarte fuera de horario de administración?</div>
+          </div>
+          <div style="padding:12px 16px;border-top:1px solid #3C2C85;display:flex;gap:8px;">
+            <input placeholder="Escribe tu mensaje..." style="flex:1;padding:10px 12px;background:#1D2A44;border:1px solid #3C2C85;border-radius:20px;color:#F3F0FF;font-size:12.5px;"/>
+            <div style="width:40px;height:40px;border-radius:50%;background:#16c98d;display:flex;align-items:center;justify-content:center;"><i class="ri-send-plane-fill" style="color:#04231a;font-size:16px;"></i></div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isPerfil }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position:sticky;top:0;background:#0B0F1A;padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;z-index:5;">
+            <i class="ri-arrow-left-line" onClick="{{ goHome }}" style="font-size:18px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Mi Perfil</div>
+          </div>
+          <div style="padding:20px 16px;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:22px;">
+              <div style="width:76px;height:76px;border-radius:50%;background:#6A5AE0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;">{{ perfil.iniciales }}</div>
+              <div style="font-size:16px;font-weight:700;">{{ perfil.nombreCompleto }}</div>
+              <div style="font-size:11.5px;color:#B9B0FF;">{{ perfil.rol }}</div>
+            </div>
+
+            <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:12px;padding:14px;margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #3C2C85;"><span style="font-size:11px;color:#B9B0FF;">Cliente</span><span style="font-size:12px;font-weight:600;">{{ perfil.cliente }}</span></div>
+              <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #3C2C85;"><span style="font-size:11px;color:#B9B0FF;">Unidad</span><span style="font-size:12px;font-weight:600;">{{ perfil.unidad }}</span></div>
+              <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #3C2C85;"><span style="font-size:11px;color:#B9B0FF;">Zona</span><span style="font-size:12px;font-weight:600;">{{ perfil.zona }}</span></div>
+              <div style="display:flex;justify-content:space-between;padding:7px 0;"><span style="font-size:11px;color:#B9B0FF;">Líder Zonal</span><span style="font-size:12px;font-weight:600;">{{ perfil.liderZonal }}</span></div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <div style="font-size:11px;color:#B9B0FF;">Datos personales</div>
+              <span onClick="{{ toggleEditDatos }}" style="font-size:10.5px;color:#6A5AE0;cursor:pointer;font-weight:600;">{{ editDatosLabel }}</span>
+            </div>
+            <sc-if value="{{ isEditDatos }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:12px;padding:14px;margin-bottom:16px;">
+                <label style="font-size:10.5px;color:#B9B0FF;">Tipo de Sangre</label>
+                <select value="{{ datosForm.tipoSangre }}" onChange="{{ onDatosField.tipoSangre }}" style="width:100%;margin:4px 0 10px;padding:8px 9px;background:#0B0F1A;border:1px solid #3C2C85;border-radius:7px;color:#F3F0FF;font-size:12px;box-sizing:border-box;">
+                  <option value="">Seleccionar</option>
+                  <sc-for list="{{ tiposSangre }}" as="ts" hint-placeholder-count="8"><option value="{{ ts }}">{{ ts }}</option></sc-for>
+                </select>
+                <label style="font-size:10.5px;color:#B9B0FF;">Fecha de Nacimiento</label>
+                <input type="date" value="{{ datosForm.fechaNacimiento }}" onInput="{{ onDatosField.fechaNacimiento }}" style="width:100%;margin:4px 0 10px;padding:8px 9px;background:#0B0F1A;border:1px solid #3C2C85;border-radius:7px;color:#F3F0FF;font-size:12px;box-sizing:border-box;"/>
+                <button onClick="{{ saveDatosPersonales }}" style="width:100%;padding:10px;border:none;border-radius:8px;background:#6A5AE0;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;">Guardar</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ showDatosView }}" hint-placeholder-val="{{ true }}">
+              <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:12px;padding:14px;margin-bottom:16px;">
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #3C2C85;"><span style="font-size:11px;color:#B9B0FF;">Tipo de Sangre</span><span style="font-size:12px;font-weight:600;">{{ perfil.tipoSangreLabel }}</span></div>
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #3C2C85;"><span style="font-size:11px;color:#B9B0FF;">Fecha de Nacimiento</span><span style="font-size:12px;font-weight:600;">{{ perfil.fechaNacimientoLabel }}</span></div>
+                <div style="display:flex;justify-content:space-between;padding:7px 0;"><span style="font-size:11px;color:#B9B0FF;">Edad</span><span style="font-size:12px;font-weight:600;">{{ perfil.edadLabel }}</span></div>
+              </div>
+            </sc-if>
+
+            <div style="font-size:11px;color:#B9B0FF;margin-bottom:10px;">KPI del mes — Rondas</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+              <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:10px;padding:12px 6px;text-align:center;">
+                <div style="font-size:22px;font-weight:800;color:#6A5AE0;">{{ perfil.kpiRealizadas }}</div>
+                <div style="font-size:9.5px;color:#B9B0FF;margin-top:2px;">Realizadas</div>
+              </div>
+              <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:10px;padding:12px 6px;text-align:center;">
+                <div style="font-size:22px;font-weight:800;color:#f1556c;">{{ perfil.kpiCaidas }}</div>
+                <div style="font-size:9.5px;color:#B9B0FF;margin-top:2px;">Caídas</div>
+              </div>
+              <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:10px;padding:12px 6px;text-align:center;">
+                <div style="font-size:22px;font-weight:800;color:#16c98d;">{{ perfil.kpiPorcentaje }}%</div>
+                <div style="font-size:9.5px;color:#B9B0FF;margin-top:2px;">Cumplimiento</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isConsignas }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position:sticky;top:0;background:#0B0F1A;padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;z-index:5;">
+            <i class="ri-arrow-left-line" onClick="{{ goHome }}" style="font-size:18px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Consignas</div>
+          </div>
+          <div style="padding:14px 16px;">
+            <sc-for list="{{ consignasRows }}" as="c" hint-placeholder-count="2">
+              <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:12px;padding:12px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:6px;">
+                  <span style="font-size:13px;font-weight:700;">{{ c.asunto }}</span>
+                  <span style="{{ c.badgeStyle }}">{{ c.badgeLabel }}</span>
+                </div>
+                <div style="font-size:10.5px;color:#B9B0FF;">De: {{ c.deQuien }} → Para: {{ c.aQuien }}</div>
+                <div style="font-size:10.5px;color:#B9B0FF;margin-top:2px;">Recibido: {{ c.fechaRecibido }} · Vence: {{ c.fechaFinalizacion }}</div>
+                <div style="font-size:10px;color:#5f6b8a;margin-top:2px;">Entregó: {{ c.agenteEntrega }} · Receptó: {{ c.agenteReceptaLabel }}</div>
+                <sc-if value="{{ c.diasRetraso }}" hint-placeholder-val="{{ false }}">
+                  <div style="margin-top:8px;padding:6px 9px;background:#f1556c1a;border:1px solid #f1556c;border-radius:7px;font-size:10.5px;color:#f1556c;">{{ c.diasRetraso }} día(s) de retraso</div>
+                </sc-if>
+                <sc-if value="{{ c.showFinalizar }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ c.onFinalizar }}" style="margin-top:10px;padding:7px 12px;border:none;border-radius:7px;background:#16c98d;color:#04231a;font-size:11px;font-weight:700;cursor:pointer;">Marcar Finalizada</button>
+                </sc-if>
+              </div>
+            </sc-for>
+            <sc-if value="{{ noConsignas }}" hint-placeholder-val="{{ false }}">
+              <div style="text-align:center;padding:30px;color:#5f6b8a;font-size:12px;">Sin consignas registradas.</div>
+            </sc-if>
+          </div>
+          <div onClick="{{ openConsignaForm }}" style="position:fixed;bottom:24px;right:24px;width:52px;height:52px;border-radius:50%;background:#6A5AE0;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.4);cursor:pointer;">
+            <i class="ri-add-line" style="font-size:24px;color:#fff;"></i>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showConsignaForm }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;background:#0B0F1A;z-index:30;overflow-y:auto;">
+          <div style="padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;">
+            <i class="ri-close-line" onClick="{{ closeConsignaForm }}" style="font-size:20px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Nueva Consigna</div>
+          </div>
+          <div style="padding:16px;">
+            <label style="font-size:11px;color:#B9B0FF;">Asunto</label>
+            <input value="{{ consForm.asunto }}" onInput="{{ onConsField.asunto }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+            <label style="font-size:11px;color:#B9B0FF;">De Quién (origina la consigna)</label>
+            <input value="{{ consForm.deQuien }}" onInput="{{ onConsField.deQuien }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+            <label style="font-size:11px;color:#B9B0FF;">A Quién Entregar</label>
+            <input value="{{ consForm.aQuien }}" onInput="{{ onConsField.aQuien }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+            <label style="font-size:11px;color:#B9B0FF;">Fecha de Finalización</label>
+            <input type="date" value="{{ consForm.fechaFinalizacion }}" onInput="{{ onConsField.fechaFinalizacion }}" style="width:100%;margin:4px 0 12px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+            <div style="background:#0B0F1A;border:1px solid #3C2C85;border-radius:8px;padding:10px 12px;margin-bottom:16px;">
+              <div style="font-size:10.5px;color:#5f6b8a;">Fecha de recibido: <span style="color:#B9B0FF;">{{ consFechaHoy }}</span></div>
+              <div style="font-size:10.5px;color:#5f6b8a;margin-top:3px;">Agente que entrega: <span style="color:#B9B0FF;">{{ usuarioActivoLabel }}</span> (automático, no editable)</div>
+            </div>
+            <button onClick="{{ saveConsigna }}" style="width:100%;padding:12px;border:none;border-radius:10px;background:#6A5AE0;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Registrar Consigna</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isRondas }}" hint-placeholder-val="{{ false }}">
+        <div style="height:100%;display:flex;flex-direction:column;">
+          <div style="position:sticky;top:0;background:#0B0F1A;padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;z-index:5;">
+            <i class="ri-arrow-left-line" onClick="{{ goHome }}" style="font-size:18px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Rondas</div>
+          </div>
+          <div style="height:42%;position:relative;flex-shrink:0;overflow:hidden;background:
+              radial-gradient(ellipse 220px 150px at 82% 15%,#a7ddf7 0%,#a7ddf7 58%,transparent 62%),
+              radial-gradient(ellipse 170px 120px at 15% 82%,#c8e7bd 0%,#c8e7bd 55%,transparent 60%),
+              linear-gradient(115deg,transparent 42%,#fbdf90 43%,#fbdf90 46%,transparent 47%),
+              repeating-linear-gradient(0deg,transparent,transparent 30px,#dcdfd6 31px,#dcdfd6 32px),
+              repeating-linear-gradient(90deg,transparent,transparent 30px,#dcdfd6 31px,#dcdfd6 32px),
+              #f2f0eb;">
+            <div style="position:absolute;left:20%;top:55%;text-align:center;"><i class="ri-map-pin-fill" style="font-size:26px;color:#6A5AE0;"></i></div>
+            <div style="position:absolute;left:48%;top:30%;text-align:center;"><i class="ri-map-pin-fill" style="font-size:26px;color:#16c98d;"></i></div>
+            <div style="position:absolute;left:72%;top:60%;text-align:center;"><i class="ri-map-pin-fill" style="font-size:26px;color:#f6b93b;"></i></div>
+            <div style="position:absolute;left:35%;top:75%;text-align:center;"><i class="ri-map-pin-fill" style="font-size:26px;color:#f1556c;"></i></div>
+            <div style="position:absolute;top:10px;right:10px;display:flex;gap:6px;">
+              <span style="padding:4px 10px;border-radius:6px;font-size:10px;font-weight:700;background:#6A5AE0;color:#fff;">Mapa</span>
+              <span style="padding:4px 10px;border-radius:6px;font-size:10px;font-weight:700;background:#1D2A44;color:#B9B0FF;border:1px solid #3C2C85;">Satelital</span>
+            </div>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:14px 16px;">
+            <div style="font-size:11px;color:#B9B0FF;margin-bottom:10px;">Puntos de marcación — turno actual</div>
+            <sc-for list="{{ rondaPuntos }}" as="p" hint-placeholder-count="4">
+              <div style="{{ p.cardStyle }}">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div style="width:38px;height:38px;border-radius:10px;background:{{ p.iconBg }};display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="{{ p.icon }}" style="font-size:18px;color:{{ p.iconColor }};"></i></div>
+                  <div style="flex:1;">
+                    <div style="font-size:13px;font-weight:700;">{{ p.nombre }}</div>
+                    <div style="font-size:10.5px;color:#B9B0FF;">Horario: {{ p.horaProgramada }}<sc-if value="{{ p.horaMarcado }}" hint-placeholder-val="{{ false }}"> · Marcado {{ p.horaMarcado }}</sc-if></div>
+                  </div>
+                  <span style="{{ p.badgeStyle }}">{{ p.badgeLabel }}</span>
+                </div>
+                <sc-if value="{{ p.showAlerta }}" hint-placeholder-val="{{ false }}">
+                  <div style="margin-top:8px;padding:8px 10px;background:#f1556c1a;border:1px solid #f1556c;border-radius:8px;font-size:10.5px;color:#f1556c;display:flex;align-items:center;gap:6px;"><i class="ri-alarm-warning-line"></i>Punto sin marcar — realice la ronda ahora.</div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isAsistencia }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position:sticky;top:0;background:#0B0F1A;padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;z-index:5;">
+            <i class="ri-arrow-left-line" onClick="{{ goHome }}" style="font-size:18px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Asistencia</div>
+          </div>
+          <div style="padding:16px;">
+            <sc-if value="{{ asistenciaActiva }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#1D2A44;border:1px solid #16c98d;border-radius:12px;padding:14px;margin-bottom:14px;">
+                <div style="display:flex;justify-content:space-between;align-items:start;">
+                  <div>
+                    <div style="font-size:13px;font-weight:700;">{{ asistenciaActiva.nombre }}</div>
+                    <div style="font-size:10.5px;color:#B9B0FF;margin-top:2px;">CI {{ asistenciaActiva.cedula }}</div>
+                    <div style="font-size:10px;color:#B9B0FF;margin-top:4px;">Ingreso {{ asistenciaActiva.horaIngreso }}</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:end;gap:6px;">
+                    <span style="padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;background:#16c98d26;color:#16c98d;">En instalaciones</span>
+                    <i class="ri-eye-line" onClick="{{ openAsistenciaSalida }}" style="font-size:18px;color:#6A5AE0;cursor:pointer;"></i>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ noAsistenciaActiva }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ openAsistenciaModal }}" style="width:100%;padding:14px;border:none;border-radius:12px;background:#6A5AE0;color:#fff;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:16px;"><i class="ri-login-box-line" style="margin-right:6px;"></i>Registrar Mi Ingreso</button>
+            </sc-if>
+
+            <div style="font-size:11px;color:#B9B0FF;margin-bottom:8px;">Historial</div>
+            <sc-for list="{{ asistenciaHistorial }}" as="h" hint-placeholder-count="2">
+              <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:10px;padding:10px 12px;margin-bottom:8px;">
+                <div style="font-size:12.5px;font-weight:700;">{{ h.nombre }}</div>
+                <div style="font-size:10px;color:#B9B0FF;margin-top:2px;">Ingreso {{ h.horaIngreso }} · Salida {{ h.horaSalida }}</div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ noAsistenciaHistorial }}" hint-placeholder-val="{{ true }}">
+              <div style="text-align:center;padding:20px 10px;color:#5f6b8a;font-size:11.5px;">Aún no hay registros finalizados.</div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showAsistenciaModal }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:35;display:flex;align-items:center;justify-content:center;">
+          <div style="width:88%;background:#1D2A44;border:1px solid #3C2C85;border-radius:14px;padding:18px;">
+            <div style="font-size:14px;font-weight:700;margin-bottom:12px;">Registrar Ingreso</div>
+            <label style="font-size:11px;color:#B9B0FF;">Nombre Completo</label>
+            <input value="{{ asistForm.nombre }}" onInput="{{ onAsistField.nombre }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#0B0F1A;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+            <label style="font-size:11px;color:#B9B0FF;">Cédula</label>
+            <input value="{{ asistForm.cedula }}" onInput="{{ onAsistField.cedula }}" style="width:100%;margin:4px 0 12px;padding:9px 10px;background:#0B0F1A;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+            <label style="font-size:11px;color:#B9B0FF;">Foto Selfie de Ingreso (obligatoria) — se abre la cámara</label>
+            <label style="width:84px;height:84px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0B0F1A;border:1px dashed #3C2C85;cursor:pointer;position:relative;margin:6px 0 14px;">
+              <sc-if value="{{ selfieIngresoHasPhoto }}" hint-placeholder-val="{{ false }}"><img ref="{{ selfieIngresoImgRef }}" style="width:100%;height:100%;object-fit:cover;"/></sc-if>
+              <sc-if value="{{ selfieIngresoNoPhoto }}" hint-placeholder-val="{{ true }}"><i class="ri-camera-fill" style="font-size:20px;color:#B9B0FF;"></i></sc-if>
+              <input type="file" accept="image/*" capture="user" onChange="{{ onSelfieIngresoCapture }}" style="display:none;"/>
+            </label>
+            <div style="display:flex;gap:8px;">
+              <button onClick="{{ closeAsistenciaModal }}" style="flex:1;padding:10px;border:1px solid #3C2C85;border-radius:8px;background:transparent;color:#B9B0FF;font-size:12px;cursor:pointer;">Cancelar</button>
+              <button onClick="{{ confirmAsistenciaIngreso }}" disabled="{{ ingresoDisabled }}" style="{{ ingresoBtnStyle }}">Confirmar</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showAsistenciaSalida }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;background:#0B0F1A;z-index:35;overflow-y:auto;">
+          <div style="padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;">
+            <i class="ri-close-line" onClick="{{ closeAsistenciaSalida }}" style="font-size:20px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Dar de Baja Ingreso</div>
+          </div>
+          <div style="padding:16px;">
+            <label style="font-size:11px;color:#B9B0FF;">Foto Selfie de Salida (obligatoria) — se abre la cámara</label>
+            <label style="width:84px;height:84px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0B0F1A;border:1px dashed #3C2C85;cursor:pointer;position:relative;margin:6px 0 4px;">
+              <sc-if value="{{ selfieSalidaHasPhoto }}" hint-placeholder-val="{{ false }}"><img ref="{{ selfieSalidaImgRef }}" style="width:100%;height:100%;object-fit:cover;"/></sc-if>
+              <sc-if value="{{ selfieSalidaNoPhoto }}" hint-placeholder-val="{{ true }}"><i class="ri-camera-fill" style="font-size:20px;color:#B9B0FF;"></i></sc-if>
+              <input type="file" accept="image/*" capture="user" onChange="{{ onSelfieSalidaCapture }}" style="display:none;"/>
+            </label>
+            <div style="height:16px;"></div>
+            <button onClick="{{ confirmAsistenciaSalida }}" disabled="{{ salidaDisabled }}" style="{{ salidaBtnStyle }}">Confirmar Salida</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isVehicular }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position:sticky;top:0;background:#0B0F1A;padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;z-index:5;">
+            <i class="ri-arrow-left-line" onClick="{{ goHome }}" style="font-size:18px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Bitácora Vehicular</div>
+          </div>
+          <div style="padding:14px 16px;display:flex;gap:8px;">
+            <button onClick="{{ openScan }}" style="flex:1;padding:10px;border:none;border-radius:10px;background:#16c98d;color:#04231a;font-size:12px;font-weight:700;cursor:pointer;"><i class="ri-qr-scan-2-line" style="margin-right:5px;"></i>Escanear QR</button>
+            <button onClick="{{ openVehicularForm }}" style="flex:1;padding:10px;border:none;border-radius:10px;background:#6A5AE0;color:#fff;font-size:12px;font-weight:700;cursor:pointer;"><i class="ri-add-line" style="margin-right:5px;"></i>Registro Manual</button>
+          </div>
+          <div style="padding:0 16px 16px;">
+            <sc-for list="{{ vehicularRows }}" as="v" hint-placeholder-count="2">
+              <div style="background:#1D2A44;border:1px solid #3C2C85;border-radius:12px;padding:12px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:start;">
+                  <div>
+                    <div style="font-size:13px;font-weight:700;">{{ v.placa }}</div>
+                    <div style="font-size:10.5px;color:#B9B0FF;margin-top:2px;">{{ v.nombre }} · {{ v.tipo }}</div>
+                    <div style="font-size:10.5px;color:#B9B0FF;">{{ v.empresa }}</div>
+                    <div style="font-size:10px;color:#B9B0FF;margin-top:4px;">Ingreso {{ v.horaIngreso }}<sc-if value="{{ v.horaSalida }}" hint-placeholder-val="{{ false }}"> · Salida {{ v.horaSalida }}</sc-if></div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:end;gap:6px;">
+                    <span style="{{ v.badgeStyle }}">{{ v.badgeLabel }}</span>
+                    <sc-if value="{{ v.showEye }}" hint-placeholder-val="{{ true }}">
+                      <i class="ri-eye-line" onClick="{{ v.onSalida }}" style="font-size:18px;color:#6A5AE0;cursor:pointer;"></i>
+                    </sc-if>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ noVehicularRows }}" hint-placeholder-val="{{ false }}">
+              <div style="text-align:center;padding:30px 10px;color:#5f6b8a;font-size:12px;">Sin vehículos registrados hoy.</div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showScan }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;background:#000;z-index:30;display:flex;flex-direction:column;">
+          <div style="padding:16px;display:flex;align-items:center;gap:10px;">
+            <i class="ri-close-line" onClick="{{ closeScan }}" style="font-size:20px;color:#fff;cursor:pointer;"></i>
+            <div style="font-size:13px;font-weight:700;color:#fff;">Escanear QR de vehículo interno</div>
+          </div>
+          <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+            <div style="width:220px;height:220px;border:3px solid #16c98d;border-radius:16px;position:relative;">
+              <div style="position:absolute;top:0;left:0;width:100%;height:2px;background:#16c98d;box-shadow:0 0 12px #16c98d;"></div>
+            </div>
+          </div>
+          <div style="padding:24px;">
+            <button onClick="{{ simulateScan }}" style="width:100%;padding:12px;border:none;border-radius:10px;background:#16c98d;color:#04231a;font-size:13px;font-weight:700;cursor:pointer;">Simular Escaneo</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showGeneralForm }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;background:#0B0F1A;z-index:30;overflow-y:auto;">
+          <div style="padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;">
+            <i class="ri-close-line" onClick="{{ closeGeneralForm }}" style="font-size:20px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Nuevo Ingreso — Visitante</div>
+          </div>
+          <div style="padding:16px;">
+            <label style="font-size:11px;color:#B9B0FF;">Nombres Completos</label>
+            <input value="{{ genForm.nombres }}" onInput="{{ onGenField.nombres }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+            <label style="font-size:11px;color:#B9B0FF;">Cédula</label>
+            <input value="{{ genForm.cedula }}" onInput="{{ onGenField.cedula }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+            <label style="font-size:11px;color:#B9B0FF;">Área que Visita</label>
+            <input value="{{ genForm.area }}" onInput="{{ onGenField.area }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+            <label style="font-size:11px;color:#B9B0FF;">Responsable a Quien Visita</label>
+            <input value="{{ genForm.responsable }}" onInput="{{ onGenField.responsable }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+            <label style="font-size:11px;color:#B9B0FF;">Empresa</label>
+            <input value="{{ genForm.empresa }}" onInput="{{ onGenField.empresa }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+            <label style="font-size:11px;color:#B9B0FF;">Observación de Ingreso</label>
+            <textarea value="{{ genForm.observacion }}" onInput="{{ onGenField.observacion }}" rows="3" style="width:100%;margin:4px 0 12px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;resize:vertical;"></textarea>
+            <label style="font-size:11px;color:#B9B0FF;">Fotos de Ingreso (3) — se abre la cámara</label>
+            <div style="display:flex;gap:6px;margin:6px 0 16px;">
+              <sc-for list="{{ genInFotoSlots }}" as="ph" hint-placeholder-count="3">
+                <label style="width:64px;height:64px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#1D2A44;border:1px dashed #3C2C85;cursor:pointer;position:relative;">
+                  <sc-if value="{{ ph.hasPhoto }}" hint-placeholder-val="{{ false }}"><img ref="{{ ph.imgRef }}" style="width:100%;height:100%;object-fit:cover;"/></sc-if>
+                  <sc-if value="{{ ph.noPhoto }}" hint-placeholder-val="{{ true }}"><i class="ri-camera-fill" style="font-size:18px;color:#B9B0FF;"></i></sc-if>
+                  <input type="file" accept="image/*" capture="environment" onChange="{{ ph.onChange }}" style="display:none;"/>
+                </label>
+              </sc-for>
+            </div>
+            <button onClick="{{ saveGeneralIngreso }}" style="width:100%;padding:12px;border:none;border-radius:10px;background:#6A5AE0;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Registrar Ingreso</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showGeneralSalida }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;background:#0B0F1A;z-index:30;overflow-y:auto;">
+          <div style="padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;">
+            <i class="ri-close-line" onClick="{{ closeGeneralSalida }}" style="font-size:20px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Registrar Salida — {{ salidaGenNombre }}</div>
+          </div>
+          <div style="padding:16px;">
+            <label style="font-size:11px;color:#B9B0FF;">Observación de Salida</label>
+            <textarea value="{{ genSalidaObs }}" onInput="{{ onGenSalidaObs }}" rows="3" style="width:100%;margin:4px 0 12px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;resize:vertical;"></textarea>
+            <label style="font-size:11px;color:#B9B0FF;">Fotos de Salida (3) — se abre la cámara</label>
+            <div style="display:flex;gap:6px;margin:6px 0 16px;">
+              <sc-for list="{{ genOutFotoSlots }}" as="ph" hint-placeholder-count="3">
+                <label style="width:64px;height:64px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#1D2A44;border:1px dashed #3C2C85;cursor:pointer;position:relative;">
+                  <sc-if value="{{ ph.hasPhoto }}" hint-placeholder-val="{{ false }}"><img ref="{{ ph.imgRef }}" style="width:100%;height:100%;object-fit:cover;"/></sc-if>
+                  <sc-if value="{{ ph.noPhoto }}" hint-placeholder-val="{{ true }}"><i class="ri-camera-fill" style="font-size:18px;color:#B9B0FF;"></i></sc-if>
+                  <input type="file" accept="image/*" capture="environment" onChange="{{ ph.onChange }}" style="display:none;"/>
+                </label>
+              </sc-for>
+            </div>
+            <button onClick="{{ saveGeneralSalida }}" style="width:100%;padding:12px;border:none;border-radius:10px;background:#f1556c;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Confirmar Salida</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showVehicularForm }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;background:#0B0F1A;z-index:30;overflow-y:auto;">
+          <div style="padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;">
+            <i class="ri-close-line" onClick="{{ closeVehicularForm }}" style="font-size:20px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Nuevo Ingreso — Vehículo</div>
+          </div>
+          <div style="padding:16px;">
+            <label style="font-size:11px;color:#B9B0FF;">Placa</label>
+            <input value="{{ vehForm.placa }}" onInput="{{ onVehField.placa }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+            <label style="font-size:11px;color:#B9B0FF;">Nombre de la Visita</label>
+            <input value="{{ vehForm.nombre }}" onInput="{{ onVehField.nombre }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+            <label style="font-size:11px;color:#B9B0FF;">Cédula del Conductor</label>
+            <input value="{{ vehForm.cedula }}" onInput="{{ onVehField.cedula }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+            <label style="font-size:11px;color:#B9B0FF;">Empresa</label>
+            <input value="{{ vehForm.empresa }}" onInput="{{ onVehField.empresa }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;"/>
+            <label style="font-size:11px;color:#B9B0FF;">Tipo</label>
+            <select value="{{ vehForm.tipo }}" onChange="{{ onVehField.tipo }}" style="width:100%;margin:4px 0 10px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;">
+              <sc-for list="{{ vehicularTipos }}" as="t" hint-placeholder-count="7">
+                <option value="{{ t }}">{{ t }}</option>
+              </sc-for>
+            </select>
+            <label style="font-size:11px;color:#B9B0FF;">Observación de Ingreso</label>
+            <textarea value="{{ vehForm.observacion }}" onInput="{{ onVehField.observacion }}" rows="3" style="width:100%;margin:4px 0 12px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;resize:vertical;"></textarea>
+            <label style="font-size:11px;color:#B9B0FF;">Fotos de Ingreso (3) — se abre la cámara</label>
+            <div style="display:flex;gap:6px;margin:6px 0 16px;">
+              <sc-for list="{{ vehInFotoSlots }}" as="ph" hint-placeholder-count="3">
+                <label style="width:64px;height:64px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#1D2A44;border:1px dashed #3C2C85;cursor:pointer;position:relative;">
+                  <sc-if value="{{ ph.hasPhoto }}" hint-placeholder-val="{{ false }}"><img ref="{{ ph.imgRef }}" style="width:100%;height:100%;object-fit:cover;"/></sc-if>
+                  <sc-if value="{{ ph.noPhoto }}" hint-placeholder-val="{{ true }}"><i class="ri-camera-fill" style="font-size:18px;color:#B9B0FF;"></i></sc-if>
+                  <input type="file" accept="image/*" capture="environment" onChange="{{ ph.onChange }}" style="display:none;"/>
+                </label>
+              </sc-for>
+            </div>
+            <button onClick="{{ saveVehicularIngreso }}" style="width:100%;padding:12px;border:none;border-radius:10px;background:#6A5AE0;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Registrar Ingreso</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showVehicularSalida }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;background:#0B0F1A;z-index:30;overflow-y:auto;">
+          <div style="padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3C2C85;">
+            <i class="ri-close-line" onClick="{{ closeVehicularSalida }}" style="font-size:20px;cursor:pointer;"></i>
+            <div style="font-size:14px;font-weight:700;">Registrar Salida — {{ salidaVehPlaca }}</div>
+          </div>
+          <div style="padding:16px;">
+            <label style="font-size:11px;color:#B9B0FF;">Observación de Salida</label>
+            <textarea value="{{ vehSalidaObs }}" onInput="{{ onVehSalidaObs }}" rows="3" style="width:100%;margin:4px 0 12px;padding:9px 10px;background:#1D2A44;border:1px solid #3C2C85;border-radius:8px;color:#F3F0FF;font-size:12.5px;box-sizing:border-box;resize:vertical;"></textarea>
+            <label style="font-size:11px;color:#B9B0FF;">Fotos de Salida (3) — se abre la cámara</label>
+            <div style="display:flex;gap:6px;margin:6px 0 16px;">
+              <sc-for list="{{ vehOutFotoSlots }}" as="ph" hint-placeholder-count="3">
+                <label style="width:64px;height:64px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#1D2A44;border:1px dashed #3C2C85;cursor:pointer;position:relative;">
+                  <sc-if value="{{ ph.hasPhoto }}" hint-placeholder-val="{{ false }}"><img ref="{{ ph.imgRef }}" style="width:100%;height:100%;object-fit:cover;"/></sc-if>
+                  <sc-if value="{{ ph.noPhoto }}" hint-placeholder-val="{{ true }}"><i class="ri-camera-fill" style="font-size:18px;color:#B9B0FF;"></i></sc-if>
+                  <input type="file" accept="image/*" capture="environment" onChange="{{ ph.onChange }}" style="display:none;"/>
+                </label>
+              </sc-for>
+            </div>
+            <button onClick="{{ saveVehicularSalida }}" style="width:100%;padding:12px;border:none;border-radius:10px;background:#f1556c;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Confirmar Salida</button>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+
+    <sc-if value="{{ isLoggedIn }}" hint-placeholder-val="{{ false }}">
+    <div style="height:68px;flex-shrink:0;background:#1D2A44;border-top:1px solid #3C2C85;border-radius:26px 26px 0 0;display:flex;align-items:center;justify-content:space-around;position:relative;box-shadow:0 -6px 18px rgba(0,0,0,.25);">
+      <div onClick="{{ goHome }}" style="text-align:center;cursor:pointer;">
+        <i class="ri-home-5-line" style="font-size:19px;color:{{ tabColor.home }};"></i>
+        <div style="font-size:8.5px;color:{{ tabColor.home }};margin-top:2px;">Inicio</div>
+      </div>
+      <sc-if value="{{ isLiderZonal }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ goEmpresas }}" style="text-align:center;cursor:pointer;">
+          <i class="ri-building-4-line" style="font-size:19px;color:{{ tabColor.empresas }};"></i>
+          <div style="font-size:8.5px;color:{{ tabColor.empresas }};margin-top:2px;">Empresas</div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isAgenteRol }}" hint-placeholder-val="{{ true }}">
+        <div onClick="{{ goGeneral }}" style="text-align:center;cursor:pointer;">
+          <i class="ri-book-2-line" style="font-size:19px;color:{{ tabColor.general }};"></i>
+          <div style="font-size:8.5px;color:{{ tabColor.general }};margin-top:2px;">General</div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isAgenteRol }}" hint-placeholder-val="{{ true }}">
+        <div onClick="{{ toggleBitacorasSheet }}" style="width:52px;height:52px;border-radius:50%;background:#6A5AE0;display:flex;align-items:center;justify-content:center;margin-top:-28px;box-shadow:0 6px 16px rgba(0,0,0,.4);cursor:pointer;">
+          <i class="ri-apps-2-fill" style="font-size:22px;color:#fff;"></i>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isLiderZonal }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ goIncZonal }}" style="text-align:center;cursor:pointer;">
+          <i class="ri-error-warning-line" style="font-size:19px;color:{{ tabColor.incZonal }};"></i>
+          <div style="font-size:8.5px;color:{{ tabColor.incZonal }};margin-top:2px;">Incidencias</div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isAgenteRol }}" hint-placeholder-val="{{ true }}">
+        <div onClick="{{ goLiderbot }}" style="text-align:center;cursor:pointer;">
+          <i class="ri-robot-2-line" style="font-size:19px;color:{{ tabColor.liderbot }};"></i>
+          <div style="font-size:8.5px;color:{{ tabColor.liderbot }};margin-top:2px;">Liderbot</div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isLiderZonal }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ goLiderbot }}" style="text-align:center;cursor:pointer;">
+          <i class="ri-robot-2-line" style="font-size:19px;color:{{ tabColor.liderbot }};"></i>
+          <div style="font-size:8.5px;color:{{ tabColor.liderbot }};margin-top:2px;">Liderbot</div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isAgenteRol }}" hint-placeholder-val="{{ true }}">
+        <div onClick="{{ goPerfil }}" style="text-align:center;cursor:pointer;">
+          <i class="ri-user-3-line" style="font-size:19px;color:{{ tabColor.perfil }};"></i>
+          <div style="font-size:8.5px;color:{{ tabColor.perfil }};margin-top:2px;">Perfil</div>
+        </div>
+      </sc-if>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ showBitacorasSheet }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;inset:0 0 64px 0;background:rgba(0,0,0,.6);z-index:35;display:flex;align-items:flex-end;" onClick="{{ toggleBitacorasSheet }}">
+        <div style="width:100%;background:#0B0F1A;border-radius:20px 20px 0 0;padding:18px;box-sizing:border-box;">
+          <div style="width:36px;height:4px;background:#3C2C85;border-radius:2px;margin:0 auto 16px;"></div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:14px;color:#fff;">Bitácoras del Aplicativo</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+            <sc-for list="{{ sheetBitacoras }}" as="b" hint-placeholder-count="9">
+              <div onClick="{{ b.onClick }}" style="text-align:center;cursor:pointer;">
+                <div style="width:52px;height:52px;border-radius:14px;background:{{ b.bg }};display:flex;align-items:center;justify-content:center;margin:0 auto 6px;"><i class="{{ b.icon }}" style="font-size:22px;color:{{ b.color }};"></i></div>
+                <div style="font-size:10px;color:#F3F0FF;">{{ b.label }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isIos }}" hint-placeholder-val="{{ true }}">
+      <div style="height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;"><div style="width:120px;height:4px;background:#fff;border-radius:2px;opacity:.7;"></div></div>
+    </sc-if>
+    <sc-if value="{{ isAndroid }}" hint-placeholder-val="{{ false }}">
+      <div style="height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:36px;">
+        <i class="ri-arrow-left-s-line" style="color:#fff;font-size:18px;opacity:.8;"></i>
+        <div style="width:14px;height:14px;border:2px solid #fff;border-radius:50%;opacity:.8;"></div>
+        <i class="ri-square-line" style="color:#fff;font-size:14px;opacity:.8;"></i>
+      </div>
+    </sc-if>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    device: 'ios', screen: 'login',
+    loginUsername: '', loginPassword: '', showLoginPassword: false, loginError: false, rol: 'agente',
+    showUserMenu: false,
+    showScan: false, showGeneralForm: false, showVehicularForm: false,
+    showGeneralSalida: false, showVehicularSalida: false,
+    generalSalidaId: null, vehicularSalidaId: null,
+    genSalidaObs: '', vehSalidaObs: '',
+    showBitacorasSheet: false, actionMsg: '',
+    photoCaptures: {},
+    showAsistenciaModal: false, asistForm: { nombre: '', cedula: '', selfieTomada: false },
+    asistenciaActiva: null, showAsistenciaSalida: false, salidaSelfieTomada: false,
+    asistenciaHistorial: [],
+    showIncidenciaForm: false, incForm: { asunto: '', categoriaId: '', subcategoriaId: '', prioridad: '', departamento: '', areaId: '', comentario: '' },
+    incidencias: [
+      { id: 1, asunto: 'Luminaria averiada en garita 2', categoria: 'Orden y Limpieza', subcategoria: 'Luminaria Averiada', prioridad: 'Baja', departamento: 'Operativa', area: 'Garita Principal', comentario: 'Se reportó a mantenimiento', hora: '09:40', estado: 'Atendida' }
+    ],
+    numeroAdmin: '+593 98 765 4321',
+    onSiteSearch: '',
+    genForm: { nombres: '', cedula: '', area: '', responsable: '', empresa: '', observacion: '' },
+    vehForm: { placa: '', nombre: '', cedula: '', empresa: '', tipo: 'Visita', observacion: '' },
+    generalLog: [
+      { id: 1, nombres: 'Ing. Marcelo Paredes', empresa: 'Cisco Systems Ecuador', responsable: 'Ana Bravo', area: 'Data Center', horaIngreso: '11:20', horaSalida: null, obsIngreso: 'Ingresa con laptop y maletín', obsSalida: '' }
+    ],
+    vehicularLog: [
+      { id: 1, placa: 'GSX-4589', nombre: 'Juan Carlos Veloz', empresa: 'Logística Favorita', tipo: 'Proveedor', horaIngreso: '08:15', horaSalida: null, obsIngreso: 'Carga verificada', obsSalida: '' }
+    ],
+    showConsignaForm: false, consForm: { asunto: '', deQuien: '', aQuien: '', fechaFinalizacion: '' },
+    empSearch: '', showEmpScan: false,
+    empleadosData2: null,
+    empresasSearch: '', activeEmpresaId: null,
+    zonalFiltroCliente: '', zonalFiltroUnidad: '',
+    incidenciasZonalesData2: null, activeIncZonalId: null, incZonalObs: '',
+    showQrVisita: false, qrVisitaStep: 'scan', qrVisitaEntrada: null, qrVisitaMinutosActual: 0,
+    isOffline: false, isSyncing: false, pendingSyncCount: 0,
+    isEditDatos: false,
+    datosPersonales: { tipoSangre: '', fechaNacimiento: '' },
+    datosForm: { tipoSangre: '', fechaNacimiento: '' },
+    consignasLog: [
+      { id: 1, asunto: 'Verificar cierre de ventanas piso 2', deQuien: 'Ana Bravo (Supervisor)', aQuien: 'Luis Cárdenas', fechaRecibido: '20/08/2026', fechaFinalizacion: '21/08/2026', agenteEntrega: 'Ana Bravo', agenteRecepta: 'Luis Cárdenas', estado: 'Pendiente' }
+    ]
+  };
+  nextConsId = 2;
+  componentDidMount() {
+    this.setState({ isOffline: !navigator.onLine });
+    this._onOnline = () => {
+      this.setState({ isOffline: false });
+      if (this.state.pendingSyncCount > 0) {
+        this.setState({ isSyncing: true });
+        setTimeout(() => this.setState({ isSyncing: false, pendingSyncCount: 0 }), 1500);
+      }
+    };
+    this._onOffline = () => this.setState({ isOffline: true });
+    window.addEventListener('online', this._onOnline);
+    window.addEventListener('offline', this._onOffline);
+  }
+  componentWillUnmount() {
+    window.removeEventListener('online', this._onOnline);
+    window.removeEventListener('offline', this._onOffline);
+  }
+  queueSync = () => this.setState(s => ({ pendingSyncCount: s.isOffline ? s.pendingSyncCount + 1 : s.pendingSyncCount }));
+  miUnidad = { nominativo: 'Garita Principal Gye', cliente: 'Cisco Systems Ecuador', zona: '3', servicio: '24 HS L-D' };
+  usuarioActivo = 'Luis Cárdenas';
+  goPerfil = () => this.setState({ screen: 'perfil', showBitacorasSheet: false });
+  goLiderbot = () => this.setState({ screen: 'liderbot', showBitacorasSheet: false });
+  goEmpresas = () => this.setState({ screen: 'empresas', activeEmpresaId: null, showBitacorasSheet: false });
+  goIncZonal = () => this.setState({ screen: 'incidencias-zonal', showBitacorasSheet: false });
+  onEmpresasSearch = (e) => this.setState({ empresasSearch: e.target.value });
+
+  onZonalFiltroCliente = (e) => this.setState({ zonalFiltroCliente: e.target.value, zonalFiltroUnidad: '' });
+  onZonalFiltroUnidad = (e) => this.setState({ zonalFiltroUnidad: e.target.value });
+  zonalUnidadesPorCliente = {
+    1: ['Data Center Principal', 'Azotea / Chiller'],
+    2: ['Azotea / Chiller'],
+    3: ['Bóveda', 'Parqueadero Sur']
+  };
+  openEmpresa = (id) => this.setState({ activeEmpresaId: id });
+  closeEmpresa = () => this.setState({ activeEmpresaId: null });
+  empresasData = [
+    { id: 1, nombre: 'Cisco Systems Ecuador', iniciales: 'CS', agentes: [
+      { nombre: 'Luis Cárdenas', estado: 'Activo', marcacionesFinalizadas: 4, marcacionesNoFinalizadas: 1, puntosNoMarcados: ['Azotea / Chiller'] },
+      { nombre: 'Wilmer Santos', estado: 'Turno Finalizado', marcacionesFinalizadas: 5, marcacionesNoFinalizadas: 0, puntosNoMarcados: [] }
+    ]},
+    { id: 2, nombre: 'Climas del Guayas', iniciales: 'CG', agentes: [
+      { nombre: 'Ana Bravo', estado: 'Turno Finalizado', marcacionesFinalizadas: 3, marcacionesNoFinalizadas: 0, puntosNoMarcados: [] }
+    ]},
+    { id: 3, nombre: 'Banco Litoral', iniciales: 'BL', agentes: [
+      { nombre: 'Carlos Rivas', estado: 'Activo', marcacionesFinalizadas: 2, marcacionesNoFinalizadas: 2, puntosNoMarcados: ['Bóveda', 'Parqueadero Sur'] }
+    ]}
+  ];
+  incidenciasZonalesData = [
+    { id: 1, asunto: 'Falla sensor puerta 3', agente: 'Wilmer Santos', categoria: 'Falla de Equipos', prioridad: 'Media', area: 'Garita Principal', fecha: '21/08/2026', hora: '13:10', comentario: 'Se reportó a mantenimiento, pendiente repuesto', fotos: ['https://ui-avatars.com/api/?name=Foto+1&background=1D2A44&color=B9B0FF&size=150','https://ui-avatars.com/api/?name=Foto+2&background=1D2A44&color=B9B0FF&size=150'], estado: 'Activo', fechaRevision: '', supervisorRevision: '' },
+    { id: 2, asunto: 'Objeto sospechoso en parqueadero', agente: 'Carlos Rivas', categoria: 'Seguridad Física', prioridad: 'Alta', area: 'Parqueadero Sur', fecha: '21/08/2026', hora: '09:20', comentario: 'Verificado, sin riesgo', fotos: ['https://ui-avatars.com/api/?name=Foto+1&background=1D2A44&color=B9B0FF&size=150'], estado: 'Activo', fechaRevision: '', supervisorRevision: '' }
+  ];
+  openIncZonal = (id) => this.setState({ activeIncZonalId: id });
+  closeIncZonal = () => this.setState({ activeIncZonalId: null });
+  revisarIncidenciaZonal = (id) => this.setState(s => ({
+    incidenciasZonalesData2: (s.incidenciasZonalesData2 || this.incidenciasZonalesData).map(i => i.id === id ? { ...i, estado: 'Finalizado', fechaRevision: new Date().toLocaleString('es-EC'), supervisorRevision: this.usuarioActivo, observacionZonal: s.incZonalObs } : i),
+    incZonalObs: ''
+  }));
+  onIncZonalObs = (e) => this.setState({ incZonalObs: e.target.value.slice(0, 500) });
+  openQrVisita = () => this.setState({ showQrVisita: true, qrVisitaStep: 'scan' });
+  closeQrVisita = () => this.setState({ showQrVisita: false });
+  simulateQrVisita = () => {
+    const s = this.state;
+    if (!s.qrVisitaEntrada) {
+      this.setState({ qrVisitaEntrada: Date.now(), showQrVisita: false });
+    } else {
+      const minutos = Math.floor((Date.now() - s.qrVisitaEntrada) / 60000);
+      if (minutos < 15) this.setState({ qrVisitaStep: 'warning', qrVisitaMinutosActual: minutos });
+      else this.setState({ qrVisitaEntrada: null, showQrVisita: false });
+    }
+  };
+  confirmQrVisitaSalida = () => this.setState({ qrVisitaEntrada: null, showQrVisita: false });
+  empleadosData = [
+    { id: 1, nombres: 'Diana Zambrano Uribe', cargo: 'Analista de Datacenter', area: 'Operaciones TI', departamento: 'Tecnología', jefeInmediato: 'Marcelo Paredes', estado: 'Activo', horaIngreso: '', horaSalida: '' },
+    { id: 2, nombres: 'Roberto Chávez Solano', cargo: 'Técnico Eléctrico', area: 'Mantenimiento', departamento: 'Infraestructura', jefeInmediato: 'Silvia Torres', estado: 'Con Permiso', horaIngreso: '', horaSalida: '' },
+    { id: 3, nombres: 'Karla Mendoza Ríos', cargo: 'Recepcionista', area: 'Administración', departamento: 'Administrativo', jefeInmediato: 'Marcelo Paredes', estado: 'De Vacaciones', horaIngreso: '', horaSalida: '' }
+  ];
+  onEmpSearch = (e) => this.setState({ empSearch: e.target.value });
+  toggleEmpAccess = (id) => this.setState(s => ({
+    empleadosData2: (s.empleadosData2 || this.empleadosData).map(e => {
+      if (e.id !== id || e.estado !== 'Activo') return e;
+      const now = new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' });
+      if (!e.horaIngreso) return { ...e, horaIngreso: now, horaSalida: '' };
+      if (!e.horaSalida) return { ...e, horaSalida: now };
+      return { ...e, horaIngreso: now, horaSalida: '' };
+    })
+  }));
+  openEmpScan = () => this.setState({ showEmpScan: true });
+  closeEmpScan = () => this.setState({ showEmpScan: false });
+  simulateEmpScan = () => {
+    const activos = this.state.empleadosData2.filter(e => e.estado === 'Activo');
+    if (activos.length) this.toggleEmpAccess(activos[0].id);
+    this.setState({ showEmpScan: false });
+  };
+  perfilData = {
+    nombreCompleto: 'Luis Cárdenas', iniciales: 'LC', rol: 'Agente de Seguridad',
+    cliente: 'Cisco Systems Ecuador', unidad: 'Data Center Principal', zona: 'Zona 1 — Guayaquil', liderZonal: 'Jorge Salas',
+    kpiRealizadas: 42, kpiCaidas: 3, kpiPorcentaje: 93
+  };
+  tiposSangre = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
+  toggleEditDatos = () => this.setState(s => ({ isEditDatos: !s.isEditDatos, datosForm: { ...s.datosPersonales } }));
+  setDatosField = (field, value) => this.setState(s => ({ datosForm: { ...s.datosForm, [field]: value } }));
+  saveDatosPersonales = () => this.setState(s => ({ datosPersonales: { ...s.datosForm }, isEditDatos: false }));
+  calcularEdad = (fechaISO) => {
+    if (!fechaISO) return null;
+    const hoy = new Date(); const nac = new Date(fechaISO);
+    let edad = hoy.getFullYear() - nac.getFullYear();
+    const m = hoy.getMonth() - nac.getMonth();
+    if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+    return edad;
+  };
+  emptyConsForm = () => ({ asunto: '', deQuien: '', aQuien: '', fechaFinalizacion: '' });
+  openConsignaForm = () => this.setState({ showConsignaForm: true, consForm: this.emptyConsForm() });
+  closeConsignaForm = () => this.setState({ showConsignaForm: false });
+  setConsField = (field, value) => this.setState(s => ({ consForm: { ...s.consForm, [field]: value } }));
+  saveConsigna = () => {
+    const f = this.state.consForm;
+    if (!f.asunto.trim() || !f.aQuien.trim()) return;
+    const now = new Date();
+    const entry = {
+      id: this.nextConsId++, asunto: f.asunto, deQuien: f.deQuien || this.usuarioActivo, aQuien: f.aQuien,
+      fechaRecibido: now.toLocaleDateString('es-EC'), fechaFinalizacion: f.fechaFinalizacion || '',
+      agenteEntrega: this.usuarioActivo, agenteRecepta: '', estado: 'Pendiente'
+    };
+    this.setState(s => ({ consignasLog: [entry, ...s.consignasLog], showConsignaForm: false }));
+  };
+  finalizarConsigna = (id) => this.setState(s => ({ consignasLog: s.consignasLog.map(c => c.id === id ? { ...c, estado: 'Finalizada', agenteRecepta: this.usuarioActivo } : c) }));
+  onPhotoCapture = (key) => (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => this.setState(s => ({ photoCaptures: { ...s.photoCaptures, [key]: ev.target.result } }));
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+  photoSlots = (keys, captureMode) => keys.map((key, i) => {
+    const url = this.state.photoCaptures[key] || '';
+    return {
+      key, label: `Foto ${i + 1}`, capture: captureMode,
+      hasPhoto: !!url, noPhoto: !url,
+      imgRef: (node) => { if (node) node.src = url; },
+      onChange: this.onPhotoCapture(key)
+    };
+  });
+  openAsistenciaModal = () => this.setState({ showAsistenciaModal: true, asistForm: { nombre: '', cedula: '' }, photoCaptures: { ...this.state.photoCaptures, 'asist-selfie-ingreso': '' } });
+  closeAsistenciaModal = () => this.setState({ showAsistenciaModal: false });
+  setAsistField = (field, value) => this.setState(s => ({ asistForm: { ...s.asistForm, [field]: value } }));
+  confirmAsistenciaIngreso = () => {
+    const f = this.state.asistForm;
+    if (!f.nombre.trim() || !f.cedula.trim() || !this.state.photoCaptures['asist-selfie-ingreso']) return;
+    const registro = { nombre: f.nombre, cedula: f.cedula, horaIngreso: new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }) };
+    this.setState({ asistenciaActiva: registro, showAsistenciaModal: false });
+  };
+  openAsistenciaSalida = () => this.setState(s => ({ showAsistenciaSalida: true, photoCaptures: { ...s.photoCaptures, 'asist-selfie-salida': '' } }));
+  closeAsistenciaSalida = () => this.setState({ showAsistenciaSalida: false });
+  confirmAsistenciaSalida = () => {
+    const s = this.state;
+    if (!s.asistenciaActiva || !s.photoCaptures['asist-selfie-salida']) return;
+    const cerrado = { ...s.asistenciaActiva, horaSalida: new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }) };
+    this.setState(st => ({ asistenciaHistorial: [cerrado, ...st.asistenciaHistorial], asistenciaActiva: null, showAsistenciaSalida: false }));
+  };
+  incCategorias = [
+    { id: 1, nombre: 'Falla de Equipos', subcategorias: [{ id: 1, nombre: 'Cámara CCTV', prioridad: 'Media' }, { id: 2, nombre: 'Sensor de Puerta', prioridad: 'Baja' }] },
+    { id: 2, nombre: 'Seguridad Física', subcategorias: [{ id: 3, nombre: 'Intento de Intrusión', prioridad: 'Alta' }, { id: 4, nombre: 'Objeto Sospechoso', prioridad: 'Alta' }] },
+    { id: 3, nombre: 'Orden y Limpieza', subcategorias: [{ id: 5, nombre: 'Área Desordenada', prioridad: 'Baja' }, { id: 6, nombre: 'Luminaria Averiada', prioridad: 'Media' }] }
+  ];
+  incAreas = [{ id: 1, nombre: 'Garita Principal' }, { id: 2, nombre: 'Perímetro' }, { id: 3, nombre: 'Bodega' }, { id: 4, nombre: 'Andenes' }];
+  emptyIncForm = () => ({ asunto: '', categoriaId: '', subcategoriaId: '', prioridad: '', departamento: '', areaId: '', comentario: '' });
+  prioridadBadge = (p) => `padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;background:${p==='Alta'?'#f1556c26':(p==='Media'?'#f6b93b26':'#16c98d26')};color:${p==='Alta'?'#f1556c':(p==='Media'?'#f6b93b':'#16c98d')};`;
+  nextIncId = 1;
+  openIncidenciaForm = () => this.setState({ showIncidenciaForm: true, incForm: this.emptyIncForm() });
+  closeIncidenciaForm = () => this.setState({ showIncidenciaForm: false });
+  setIncField = (field, value) => this.setState(s => {
+    const form = { ...s.incForm, [field]: value };
+    if (field === 'categoriaId') {
+      form.subcategoriaId = '';
+      form.prioridad = '';
+    }
+    if (field === 'subcategoriaId') {
+      const cat = this.incCategorias.find(c => c.id === Number(s.incForm.categoriaId));
+      const subcat = cat && cat.subcategorias.find(sc => sc.id === Number(value));
+      form.prioridad = subcat ? subcat.prioridad : '';
+    }
+    return { incForm: form };
+  });
+  saveIncidencia = () => {
+    const f = this.state.incForm;
+    if (!f.asunto.trim() || !f.categoriaId) return;
+    const cat = this.incCategorias.find(c => c.id === Number(f.categoriaId));
+    const subcat = cat && cat.subcategorias.find(sc => sc.id === Number(f.subcategoriaId));
+    const area = this.incAreas.find(a => a.id === Number(f.areaId));
+    const entry = {
+      id: this.nextIncId++, asunto: f.asunto, categoria: cat ? cat.nombre : '—', subcategoria: subcat ? subcat.nombre : '—',
+      prioridad: f.prioridad || '—', departamento: f.departamento || '—', area: area ? area.nombre : '—',
+      comentario: f.comentario, hora: new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }), estado: 'Pendiente'
+    };
+    this.setState(s => ({ incidencias: [entry, ...s.incidencias], showIncidenciaForm: false }));
+  };
+  monthDayNames = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  miHorarioSemanaDias = Array.from({ length: 31 }, (_, i) => {
+    const dayNum = i + 1;
+    const jsDay = new Date(2026, 7, dayNum).getDay();
+    return { dayName: this.monthDayNames[jsDay], dayNum };
+  });
+  miUnidadEmpleadosRaw = (() => {
+    const cyclesFor = (pattern, offset) => Array.from({ length: 31 }, (_, i) => pattern[(i + offset) % pattern.length]);
+    return [
+      { nombre: 'Luis Cárdenas', codes: cyclesFor(['D','D','N','N','N','F','F'], 0) },
+      { nombre: 'Ana Bravo', codes: cyclesFor(['N','N','F','F','D','D','D'], 2) },
+      { nombre: 'Wilmer Santos', codes: cyclesFor(['F','D','D','D','N','N','V'], 4) }
+    ];
+  })();
+  vehicularTipos = ['Visita', 'Externo', 'Interno', 'Taxista', 'Empleado', 'Proveedor', 'Delivery'];
+  nextGenId = 2; nextVehId = 2;
+
+  setDevice = (d) => this.setState({ device: d });
+  onLoginUsername = (e) => this.setState({ loginUsername: e.target.value, loginError: false });
+  onLoginPassword = (e) => this.setState({ loginPassword: e.target.value, loginError: false });
+  toggleLoginPassword = () => this.setState(s => ({ showLoginPassword: !s.showLoginPassword }));
+  setRol = (rol) => this.setState({ rol });
+  doLogin = () => {
+    const u = this.state.loginUsername.trim();
+    if (!u || !this.state.loginPassword.trim()) { this.setState({ loginError: true }); return; }
+    const rol = /zonal|lider/i.test(u) ? 'liderzonal' : 'agente';
+    this.setState({ screen: 'home', rol });
+  };
+  toggleUserMenu = () => this.setState(s => ({ showUserMenu: !s.showUserMenu }));
+  doLogout = () => this.setState({ screen: 'login', showUserMenu: false, loginUsername: '', loginPassword: '' });
+  toggleBitacorasSheet = () => this.setState(s => ({ showBitacorasSheet: !s.showBitacorasSheet }));
+  goTo = (screen) => this.setState({ screen, showBitacorasSheet: false });
+  rondaPuntosData = [
+    { nombre: 'Garita Principal', icon: 'ri-qr-scan-2-line', horaProgramada: '06:00', horaMarcado: '06:02' },
+    { nombre: 'Data Center - Piso 1', icon: 'ri-qr-scan-2-line', horaProgramada: '08:00', horaMarcado: '08:05' },
+    { nombre: 'Azotea / Chiller', icon: 'ri-qr-scan-2-line', horaProgramada: '10:00', horaMarcado: '' },
+    { nombre: 'Bodega Sur', icon: 'ri-qr-scan-2-line', horaProgramada: '11:00', horaMarcado: '' },
+    { nombre: 'Parqueadero Visitas', icon: 'ri-qr-scan-2-line', horaProgramada: '13:00', horaMarcado: '' }
+  ];
+  onPanico = () => this.setState({ actionMsg: 'Botón de pánico activado — SOC notificado, ayuda en camino.' });
+  onEmergencia = () => this.setState({ actionMsg: 'Emergencia reportada al Command Center.' });
+  onOnSiteSearch = (e) => this.setState({ onSiteSearch: e.target.value });
+  goHome = () => this.setState({ screen: 'home' });
+  goGeneral = () => this.setState({ screen: 'general' });
+  goVehicular = () => this.setState({ screen: 'vehicular' });
+
+  openGeneralForm = () => this.setState({ showGeneralForm: true, genForm: { nombres: '', cedula: '', area: '', responsable: '', empresa: '', observacion: '' } });
+  closeGeneralForm = () => this.setState({ showGeneralForm: false });
+  setGenField = (field, value) => this.setState(s => ({ genForm: { ...s.genForm, [field]: value } }));
+  saveGeneralIngreso = () => {
+    const f = this.state.genForm;
+    if (!f.nombres.trim()) return;
+    const entry = { id: this.nextGenId++, ...f, obsIngreso: f.observacion, horaIngreso: new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }), horaSalida: null, obsSalida: '' };
+    this.setState(s => ({ generalLog: [entry, ...s.generalLog], showGeneralForm: false }));
+  };
+  openGeneralSalida = (id) => this.setState({ showGeneralSalida: true, generalSalidaId: id, genSalidaObs: '' });
+  closeGeneralSalida = () => this.setState({ showGeneralSalida: false });
+  onGenSalidaObs = (e) => this.setState({ genSalidaObs: e.target.value });
+  saveGeneralSalida = () => {
+    const s = this.state;
+    this.setState(st => ({ generalLog: st.generalLog.map(v => v.id === s.generalSalidaId ? { ...v, horaSalida: new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }), obsSalida: s.genSalidaObs } : v), showGeneralSalida: false }));
+  };
+
+  openScan = () => this.setState({ showScan: true });
+  closeScan = () => this.setState({ showScan: false });
+  simulateScan = () => {
+    const entry = { id: this.nextVehId++, placa: 'INT-' + Math.floor(1000 + Math.random() * 8999), nombre: 'Vehículo Interno', empresa: 'Liderman', tipo: 'Interno', horaIngreso: new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }), horaSalida: null, obsIngreso: 'Ingreso vía escaneo QR', obsSalida: '' };
+    this.setState(s => ({ vehicularLog: [entry, ...s.vehicularLog], showScan: false }));
+  };
+  openVehicularForm = () => this.setState({ showVehicularForm: true, vehForm: { placa: '', nombre: '', cedula: '', empresa: '', tipo: 'Visita', observacion: '' } });
+  closeVehicularForm = () => this.setState({ showVehicularForm: false });
+  setVehField = (field, value) => this.setState(s => ({ vehForm: { ...s.vehForm, [field]: value } }));
+  saveVehicularIngreso = () => {
+    const f = this.state.vehForm;
+    if (!f.placa.trim()) return;
+    const entry = { id: this.nextVehId++, ...f, obsIngreso: f.observacion, horaIngreso: new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }), horaSalida: null, obsSalida: '' };
+    this.setState(s => ({ vehicularLog: [entry, ...s.vehicularLog], showVehicularForm: false }));
+  };
+  openVehicularSalida = (id) => this.setState({ showVehicularSalida: true, vehicularSalidaId: id, vehSalidaObs: '' });
+  closeVehicularSalida = () => this.setState({ showVehicularSalida: false });
+  onVehSalidaObs = (e) => this.setState({ vehSalidaObs: e.target.value });
+  saveVehicularSalida = () => {
+    const s = this.state;
+    this.setState(st => ({ vehicularLog: st.vehicularLog.map(v => v.id === s.vehicularSalidaId ? { ...v, horaSalida: new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }), obsSalida: s.vehSalidaObs } : v), showVehicularSalida: false }));
+  };
+
+  renderVals() {
+    const s = this.state;
+    const btnStyle = (active) => `flex:1;padding:7px 14px;border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;background:${active?'#6A5AE0':'transparent'};color:${active?'#fff':'#B9B0FF'};`;
+    const badge = (label, color) => `padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;background:${color}26;color:${color};`;
+
+    const generalRows = s.generalLog.map(v => ({
+      ...v,
+      badgeLabel: v.horaSalida ? 'Salió' : 'En instalaciones',
+      badgeStyle: badge(v.horaSalida ? 'Salió' : 'En instalaciones', v.horaSalida ? '#B9B0FF' : '#16c98d'),
+      showEye: !v.horaSalida,
+      onSalida: () => this.openGeneralSalida(v.id)
+    }));
+    const vehicularRows = s.vehicularLog.map(v => ({
+      ...v,
+      badgeLabel: v.horaSalida ? 'Salió' : 'En patio',
+      badgeStyle: badge(v.horaSalida ? 'Salió' : 'En patio', v.horaSalida ? '#B9B0FF' : '#16c98d'),
+      showEye: !v.horaSalida,
+      onSalida: () => this.openVehicularSalida(v.id)
+    }));
+    const salidaGen = s.generalLog.find(v => v.id === s.generalSalidaId);
+    const salidaVeh = s.vehicularLog.find(v => v.id === s.vehicularSalidaId);
+    const stats = {
+      vehiculos: s.vehicularLog.filter(v => !v.horaSalida).length,
+      visitas: s.generalLog.filter(v => !v.horaSalida).length,
+      empleados: 12
+    };
+    const tabColor = {
+      general: s.screen === 'general' ? '#6A5AE0' : '#B9B0FF',
+      vehicular: s.screen === 'vehicular' ? '#6A5AE0' : '#B9B0FF',
+      home: s.screen === 'home' ? '#6A5AE0' : '#B9B0FF',
+      perfil: s.screen === 'perfil' ? '#6A5AE0' : '#B9B0FF',
+      liderbot: s.screen === 'liderbot' ? '#16c98d' : '#B9B0FF',
+      empresas: s.screen === 'empresas' ? '#6A5AE0' : '#B9B0FF',
+      incZonal: s.screen === 'incidencias-zonal' ? '#f1556c' : '#B9B0FF'
+    };
+    const sheetDefs = [
+      { key: 'home', label: 'Inicio', icon: 'ri-home-5-line', bg: '#6A5AE026', color: '#6A5AE0' },
+      { key: 'vehicular', label: 'Bitácora Vehicular', icon: 'ri-truck-line', bg: '#6A5AE026', color: '#6A5AE0' },
+      { key: 'incidencias', label: 'Incidencias', icon: 'ri-error-warning-line', bg: '#f1556c26', color: '#f1556c' },
+      { key: 'asistencia', label: 'Asistencia', icon: 'ri-user-star-line', bg: '#16c98d26', color: '#16c98d' },
+      { key: 'empleados', label: 'Empleados', icon: 'ri-team-line', bg: '#16c98d26', color: '#16c98d' },
+      { key: 'rondas', label: 'Rondas', icon: 'ri-route-line', bg: '#f6b93b26', color: '#f6b93b' },
+      { key: 'consignas', label: 'Consignas', icon: 'ri-file-list-3-line', bg: '#f6b93b26', color: '#f6b93b' },
+      { key: 'horarios', label: 'Horarios', icon: 'ri-time-line', bg: '#6A5AE026', color: '#6A5AE0' }
+    ];
+    const sheetBitacoras = sheetDefs.map(d => ({
+      ...d,
+      onClick: (d.key === 'home' || d.key === 'vehicular' || d.key === 'horarios' || d.key === 'incidencias' || d.key === 'asistencia' || d.key === 'rondas' || d.key === 'consignas' || d.key === 'empleados') ? (() => this.goTo(d.key)) : (() => this.setState({ showBitacorasSheet: false }))
+    }));
+
+    const onSitePeople = [
+      ...s.generalLog.filter(v => !v.horaSalida).map(v => ({ nombre: v.nombres, area: v.area || 'Visitante', cedula: v.cedula || '—', hora: v.horaIngreso, icon: 'ri-user-line', bg: '#6A5AE026', color: '#6A5AE0' })),
+      ...s.vehicularLog.filter(v => !v.horaSalida).map(v => ({ nombre: v.nombre, area: `Conductor · ${v.placa}`, cedula: v.cedula || '—', hora: v.horaIngreso, icon: 'ri-steering-2-line', bg: '#16c98d26', color: '#16c98d' }))
+    ];
+    const q = s.onSiteSearch.trim().toLowerCase();
+    const onSiteRows = onSitePeople.filter(p => !q || p.nombre.toLowerCase().includes(q) || p.cedula.toLowerCase().includes(q));
+
+    return {
+      isIos: s.device === 'ios', isAndroid: s.device === 'android',
+      stats, tabColor, onPanico: this.onPanico, onEmergencia: this.onEmergencia, actionMsg: s.actionMsg,
+      callHref: `tel:${s.numeroAdmin.replace(/\s/g,'')}`,
+      showBitacorasSheet: s.showBitacorasSheet, toggleBitacorasSheet: this.toggleBitacorasSheet, sheetBitacoras,
+      onSiteSearch: s.onSiteSearch, onOnSiteSearch: this.onOnSiteSearch, onSiteRows, noOnSiteRows: onSiteRows.length === 0,
+      bezelStyle: `width:390px;height:844px;background:#000;border-radius:${s.device==='ios'?'52px':'28px'};padding:12px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6);border:8px solid #111;position:relative;`,
+      deviceBtnStyle: { ios: btnStyle(s.device === 'ios'), android: btnStyle(s.device === 'android') },
+      onSetDevice: { ios: () => this.setDevice('ios'), android: () => this.setDevice('android') },
+      isLogin: s.screen === 'login', isLoggedIn: s.screen !== 'login',
+      loginUsername: s.loginUsername, onLoginUsername: this.onLoginUsername,
+      loginPassword: s.loginPassword, onLoginPassword: this.onLoginPassword,
+      loginPasswordType: s.showLoginPassword ? 'text' : 'password',
+      loginEyeIcon: s.showLoginPassword ? 'ri-eye-off-line' : 'ri-eye-line',
+      toggleLoginPassword: this.toggleLoginPassword, doLogin: this.doLogin, loginError: s.loginError,
+      isLiderZonal: s.rol === 'liderzonal', isAgenteRol: s.rol !== 'liderzonal',
+      showSyncBanner: s.isOffline || s.isSyncing || s.pendingSyncCount > 0,
+      syncBannerColor: s.isOffline ? '#f6b93b' : (s.isSyncing ? '#6A5AE0' : '#16c98d'),
+      syncBannerText: s.isOffline
+        ? `Sin conexión — guardando localmente (${s.pendingSyncCount} pendiente${s.pendingSyncCount===1?'':'s'})`
+        : (s.isSyncing ? `Sincronizando ${s.pendingSyncCount} registro(s) con el SOC...` : `${s.pendingSyncCount} registro(s) sincronizado(s) con el SOC`),
+      headerNombre: s.rol === 'liderzonal' ? 'Jorge Salas' : 'Luis Cárdenas',
+      headerCargo: s.rol === 'liderzonal' ? 'Líder Zonal · Zona 1 — Guayaquil' : 'Agente · Garita Principal Gye',
+      zonalFiltroCliente: s.zonalFiltroCliente, onZonalFiltroCliente: this.onZonalFiltroCliente,
+      zonalFiltroUnidad: s.zonalFiltroUnidad, onZonalFiltroUnidad: this.onZonalFiltroUnidad,
+      zonalClientesOptions: this.empresasData.map(e => ({ id: e.id, nombre: e.nombre })),
+      zonalUnidadesOptions: this.zonalUnidadesPorCliente[Number(s.zonalFiltroCliente)] || [],
+      zonalAgentesFiltrados: (() => {
+        if (!s.zonalFiltroCliente || !s.zonalFiltroUnidad) return [];
+        const cli = this.empresasData.find(e => e.id === Number(s.zonalFiltroCliente));
+        if (!cli) return [];
+        return cli.agentes.map(ag => ({
+          ...ag,
+          iniciales: ag.nombre.split(' ').map(w => w[0]).slice(0,2).join(''),
+          avatarBg: ag.estado === 'Activo' ? '#6A5AE0' : '#3C2C85',
+          estadoDotStyle: `width:7px;height:7px;border-radius:50%;background:${ag.estado==='Activo'?'#16c98d':'#B9B0FF'};`
+        }));
+      })(),
+      statCards: s.rol === 'liderzonal'
+        ? { a: { value: 8, label: 'Agentes a Cargo' }, b: { value: 3, label: 'Clientes a Cargo' }, c: { value: 5, label: 'Unidades a Cargo' } }
+        : { a: { value: stats.vehiculos, label: 'Vehículos' }, b: { value: stats.visitas, label: 'Visitas' }, c: { value: stats.empleados, label: 'Empleados' } },
+      showUserMenu: s.showUserMenu, toggleUserMenu: this.toggleUserMenu, doLogout: this.doLogout,
+      rondaPuntos: this.rondaPuntosData.map(p => {
+        const now = 690; // 11:30 reference minute-of-day for demo "current time"
+        const [h, m] = p.horaProgramada.split(':').map(Number);
+        const scheduled = h * 60 + m;
+        const overdue = !p.horaMarcado && now > scheduled + 15;
+        const badgeLabel = p.horaMarcado ? 'Marcado' : (overdue ? 'No marcado' : 'Pendiente');
+        const badgeColor = p.horaMarcado ? '#16c98d' : (overdue ? '#f1556c' : '#f6b93b');
+        return {
+          ...p,
+          badgeLabel, showAlerta: overdue,
+          badgeStyle: `padding:3px 9px;border-radius:6px;font-size:10px;font-weight:700;background:${badgeColor}26;color:${badgeColor};`,
+          cardStyle: `background:#1D2A44;border:1px solid ${overdue ? '#f1556c' : '#3C2C85'};border-radius:12px;padding:12px;margin-bottom:10px;`,
+          iconBg: p.horaMarcado ? '#16c98d26' : (overdue ? '#f1556c26' : '#f6b93b26'),
+          iconColor: p.horaMarcado ? '#16c98d' : (overdue ? '#f1556c' : '#f6b93b')
+        };
+      }),
+      isPerfil: s.screen === 'perfil', goPerfil: this.goPerfil,
+      isLiderbot: s.screen === 'liderbot', goLiderbot: this.goLiderbot,
+      isEmpleados: s.screen === 'empleados',
+      isEmpresas: s.screen === 'empresas',
+      empresasSearch: s.empresasSearch, onEmpresasSearch: this.onEmpresasSearch,
+      isEmpresasGrid: !s.activeEmpresaId,
+      empresasHeaderTitle: (() => {
+        const found = this.empresasData.find(e => e.id === s.activeEmpresaId);
+        return found ? found.nombre : 'Empresas a Cargo';
+      })(),
+      empresasCards: this.empresasData.filter(e => !s.empresasSearch.trim() || e.nombre.toLowerCase().includes(s.empresasSearch.trim().toLowerCase())).map(e => ({ ...e, onOpen: () => this.openEmpresa(e.id) })),
+      activeEmpresa: (() => {
+        const found = this.empresasData.find(e => e.id === s.activeEmpresaId);
+        if (!found) return null;
+        const nombresAgentesEmpresa = found.agentes.map(a => a.nombre);
+        const incidenciasPendientes = ((s.incidenciasZonalesData2 || this.incidenciasZonalesData)).filter(i => i.estado !== 'Finalizado' && nombresAgentesEmpresa.includes(i.agente)).length;
+        return {
+          ...found,
+          incidenciasPendientes,
+          agentes: found.agentes.map(ag => ({
+            ...ag,
+            estadoBadgeStyle: `padding:2px 8px;border-radius:6px;font-size:9.5px;font-weight:700;background:${ag.estado==='Activo'?'#16c98d26':'#3C2C8580'};color:${ag.estado==='Activo'?'#16c98d':'#B9B0FF'};`,
+            tienePuntosPendientes: ag.puntosNoMarcados.length > 0,
+            puntosNoMarcadosTexto: ag.puntosNoMarcados.join(', ')
+          }))
+        };
+      })(),
+      closeEmpresa: this.closeEmpresa, goEmpresas: this.goEmpresas,
+      isIncidenciasZonal: s.screen === 'incidencias-zonal', goIncZonal: this.goIncZonal,
+      incZonalRows: (s.incidenciasZonalesData2 || this.incidenciasZonalesData).map(i => ({
+        ...i,
+        badgeStyle: `padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;background:${i.estado==='Finalizado'?'#16c98d26':'#f6b93b26'};color:${i.estado==='Finalizado'?'#16c98d':'#f6b93b'};`,
+        onOpen: () => this.openIncZonal(i.id)
+      })),
+      closeIncZonal: this.closeIncZonal,
+      incZonalObs: s.incZonalObs, onIncZonalObs: this.onIncZonalObs, incZonalObsCount: s.incZonalObs.length,
+      activeIncZonal: (() => {
+        const i = (s.incidenciasZonalesData2 || this.incidenciasZonalesData).find(x => x.id === s.activeIncZonalId);
+        if (!i) return null;
+        return {
+          ...i,
+          badgeStyle: `padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;background:${i.estado==='Finalizado'?'#16c98d26':'#f6b93b26'};color:${i.estado==='Finalizado'?'#16c98d':'#f6b93b'};`,
+          showRevisar: i.estado !== 'Finalizado',
+          onRevisar: () => this.revisarIncidenciaZonal(i.id)
+        };
+      })(),
+      showQrVisita: s.showQrVisita, closeQrVisita: this.closeQrVisita, openQrVisita: this.openQrVisita,
+      qrVisitaStep: s.qrVisitaStep, simulateQrVisita: this.simulateQrVisita, confirmQrVisitaSalida: this.confirmQrVisitaSalida,
+      qrVisitaTitle: s.qrVisitaEntrada ? 'Registrar Salida de Unidad' : 'Registrar Ingreso a Unidad',
+      qrVisitaMinutos: s.qrVisitaMinutosActual,
+      empSearch: s.empSearch, onEmpSearch: this.onEmpSearch,
+      showEmpScan: s.showEmpScan, openEmpScan: this.openEmpScan, closeEmpScan: this.closeEmpScan, simulateEmpScan: this.simulateEmpScan,
+      empRows: (() => {
+        const list = s.empleadosData2 || this.empleadosData;
+        const q = s.empSearch.trim().toLowerCase();
+        const estadoColors = { 'Activo': '#16c98d', 'Pasivo': '#B9B0FF', 'De Vacaciones': '#f6b93b', 'Con Permiso': '#f1556c' };
+        return list.filter(e => !q || e.nombres.toLowerCase().includes(q)).map(e => {
+          const accesoPermitido = e.estado === 'Activo';
+          const color = estadoColors[e.estado];
+          const accionLabel = !e.horaIngreso ? 'Toque para registrar ingreso' : (!e.horaSalida ? 'Toque para registrar salida' : 'Toque para nuevo ingreso');
+          return {
+            ...e,
+            estadoBadgeStyle: `padding:2px 8px;border-radius:6px;font-size:9.5px;font-weight:700;background:${color}26;color:${color};`,
+            accesoLabel: accesoPermitido ? 'Acceso permitido' : 'Acceso denegado',
+            accesoIcon: accesoPermitido ? 'ri-checkbox-circle-fill' : 'ri-close-circle-fill',
+            accesoBadgeStyle: `padding:2px 8px;border-radius:6px;font-size:9px;font-weight:700;background:${accesoPermitido?'#16c98d26':'#f1556c26'};color:${accesoPermitido?'#16c98d':'#f1556c'};`,
+            accesoPermitido, accionLabel,
+            borderColor: accesoPermitido ? '#3C2C85' : '#f1556c',
+            onToggle: accesoPermitido ? (() => this.toggleEmpAccess(e.id)) : (() => {})
+          };
+        });
+      })(),
+      noEmpRows: (s.empleadosData2 || this.empleadosData).length === 0,
+      isEditDatos: s.isEditDatos, showDatosView: !s.isEditDatos, toggleEditDatos: this.toggleEditDatos,
+      editDatosLabel: s.isEditDatos ? 'Cancelar' : 'Editar',
+      datosForm: s.datosForm, saveDatosPersonales: this.saveDatosPersonales, tiposSangre: this.tiposSangre,
+      onDatosField: {
+        tipoSangre: (e) => this.setDatosField('tipoSangre', e.target.value),
+        fechaNacimiento: (e) => this.setDatosField('fechaNacimiento', e.target.value)
+      },
+      perfil: {
+        ...this.perfilData,
+        tipoSangreLabel: s.datosPersonales.tipoSangre || 'No registrado',
+        fechaNacimientoLabel: s.datosPersonales.fechaNacimiento ? new Date(s.datosPersonales.fechaNacimiento).toLocaleDateString('es-EC') : 'No registrada',
+        edadLabel: s.datosPersonales.fechaNacimiento ? `${this.calcularEdad(s.datosPersonales.fechaNacimiento)} años` : '—'
+      },
+      isConsignas: s.screen === 'consignas',
+      showConsignaForm: s.showConsignaForm, openConsignaForm: this.openConsignaForm, closeConsignaForm: this.closeConsignaForm,
+      consForm: s.consForm, saveConsigna: this.saveConsigna,
+      consFechaHoy: new Date().toLocaleDateString('es-EC'), usuarioActivoLabel: this.usuarioActivo,
+      onConsField: {
+        asunto: (e) => this.setConsField('asunto', e.target.value),
+        deQuien: (e) => this.setConsField('deQuien', e.target.value),
+        aQuien: (e) => this.setConsField('aQuien', e.target.value),
+        fechaFinalizacion: (e) => this.setConsField('fechaFinalizacion', e.target.value)
+      },
+      consignasRows: s.consignasLog.map(c => {
+        const hoy = new Date();
+        let diasRetraso = 0;
+        if (c.estado !== 'Finalizada' && c.fechaFinalizacion) {
+          const venc = new Date(c.fechaFinalizacion);
+          diasRetraso = Math.max(0, Math.floor((hoy - venc) / 86400000));
+        }
+        const estado = diasRetraso > 0 ? 'Retrasada' : c.estado;
+        const badgeColor = estado === 'Finalizada' ? '#16c98d' : (estado === 'Retrasada' ? '#f1556c' : '#f6b93b');
+        return {
+          ...c, diasRetraso, badgeLabel: estado,
+          agenteReceptaLabel: c.agenteRecepta || '— (pendiente)',
+          badgeStyle: `padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;background:${badgeColor}26;color:${badgeColor};`,
+          showFinalizar: c.estado !== 'Finalizada', onFinalizar: () => this.finalizarConsigna(c.id)
+        };
+      }),
+      noConsignas: s.consignasLog.length === 0,
+      isHome: s.screen === 'home', isRondas: s.screen === 'rondas', isGeneral: s.screen === 'general', isVehicular: s.screen === 'vehicular', isHorarios: s.screen === 'horarios', isIncidencias: s.screen === 'incidencias', isAsistencia: s.screen === 'asistencia',
+      asistenciaActiva: s.asistenciaActiva, noAsistenciaActiva: !s.asistenciaActiva,
+      openAsistenciaModal: this.openAsistenciaModal, closeAsistenciaModal: this.closeAsistenciaModal,
+      showAsistenciaModal: s.showAsistenciaModal, asistForm: s.asistForm,
+      onAsistField: {
+        nombre: (e) => this.setAsistField('nombre', e.target.value),
+        cedula: (e) => this.setAsistField('cedula', e.target.value)
+      },
+      selfieIngresoHasPhoto: !!s.photoCaptures['asist-selfie-ingreso'], selfieIngresoNoPhoto: !s.photoCaptures['asist-selfie-ingreso'],
+      selfieIngresoImgRef: (node) => { if (node) node.src = s.photoCaptures['asist-selfie-ingreso'] || ''; }, onSelfieIngresoCapture: this.onPhotoCapture('asist-selfie-ingreso'),
+      selfieSalidaHasPhoto: !!s.photoCaptures['asist-selfie-salida'], selfieSalidaNoPhoto: !s.photoCaptures['asist-selfie-salida'],
+      selfieSalidaImgRef: (node) => { if (node) node.src = s.photoCaptures['asist-selfie-salida'] || ''; }, onSelfieSalidaCapture: this.onPhotoCapture('asist-selfie-salida'),
+      ingresoDisabled: !(s.asistForm.nombre.trim() && s.asistForm.cedula.trim() && s.photoCaptures['asist-selfie-ingreso']),
+      ingresoBtnStyle: `flex:1;padding:10px;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:${(s.asistForm.nombre.trim() && s.asistForm.cedula.trim() && s.photoCaptures['asist-selfie-ingreso'])?'pointer':'not-allowed'};background:${(s.asistForm.nombre.trim() && s.asistForm.cedula.trim() && s.photoCaptures['asist-selfie-ingreso'])?'#6A5AE0':'#3C2C85'};color:#fff;`,
+      confirmAsistenciaIngreso: this.confirmAsistenciaIngreso,
+      openAsistenciaSalida: this.openAsistenciaSalida, closeAsistenciaSalida: this.closeAsistenciaSalida,
+      showAsistenciaSalida: s.showAsistenciaSalida, confirmAsistenciaSalida: this.confirmAsistenciaSalida,
+      salidaDisabled: !s.photoCaptures['asist-selfie-salida'],
+      salidaBtnStyle: `width:100%;padding:12px;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:${s.photoCaptures['asist-selfie-salida']?'pointer':'not-allowed'};background:${s.photoCaptures['asist-selfie-salida']?'#f1556c':'#3C2C85'};color:#fff;`,
+      incFotoSlots: this.photoSlots(['inc-foto-1','inc-foto-2','inc-foto-3'], 'environment'),
+      genInFotoSlots: this.photoSlots(['gen-in-1','gen-in-2','gen-in-3'], 'environment'),
+      genOutFotoSlots: this.photoSlots(['gen-out-1','gen-out-2','gen-out-3'], 'environment'),
+      vehInFotoSlots: this.photoSlots(['veh-in-1','veh-in-2','veh-in-3'], 'environment'),
+      vehOutFotoSlots: this.photoSlots(['veh-out-1','veh-out-2','veh-out-3'], 'environment'),
+      asistenciaHistorial: s.asistenciaHistorial, noAsistenciaHistorial: s.asistenciaHistorial.length === 0,
+      incidenciasRows: s.incidencias.map(inc => ({
+        ...inc,
+        prioridadStyle: `padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;background:${inc.prioridad==='Alta'?'#f1556c26':(inc.prioridad==='Media'?'#f6b93b26':'#16c98d26')};color:${inc.prioridad==='Alta'?'#f1556c':(inc.prioridad==='Media'?'#f6b93b':'#16c98d')};`,
+        estadoStyle: `padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;background:${inc.estado==='Atendida'?'#16c98d26':'#f6b93b26'};color:${inc.estado==='Atendida'?'#16c98d':'#f6b93b'};`
+      })),
+      noIncidencias: s.incidencias.length === 0,
+      openIncidenciaForm: this.openIncidenciaForm, closeIncidenciaForm: this.closeIncidenciaForm,
+      showIncidenciaForm: s.showIncidenciaForm, incForm: { ...s.incForm, commentCount: s.incForm.comentario.length },
+      onIncField: {
+        asunto: (e) => this.setIncField('asunto', e.target.value),
+        categoriaId: (e) => this.setIncField('categoriaId', e.target.value),
+        subcategoriaId: (e) => this.setIncField('subcategoriaId', e.target.value),
+        departamento: (e) => this.setIncField('departamento', e.target.value),
+        areaId: (e) => this.setIncField('areaId', e.target.value),
+        comentario: (e) => this.setIncField('comentario', e.target.value)
+      },
+      categoriaOptions: this.incCategorias,
+      subcategoriaOptions: (this.incCategorias.find(c => c.id === Number(s.incForm.categoriaId)) || { subcategorias: [] }).subcategorias,
+      areaOptions: this.incAreas,
+      incPrioridadStyle: this.prioridadBadge(s.incForm.prioridad),
+      saveIncidencia: this.saveIncidencia,
+      miUnidad: this.miUnidad,
+      miHorarioDias: this.miHorarioSemanaDias,
+      miResumenMes: (() => {
+        const miCodes = this.miUnidadEmpleadosRaw.find(e => e.nombre === this.usuarioActivo).codes;
+        const count = (c) => miCodes.filter(x => x === c).length;
+        const defs = [
+          { code: 'D', label: 'Días', color: '#B9B0FF' },
+          { code: 'N', label: 'Noches', color: '#3C2C85' },
+          { code: 'F', label: 'Libres (F)', color: '#f6b93b' },
+          { code: 'V', label: 'Vacaciones', color: '#16c98d' },
+          { code: 'DD', label: 'Disp. Día', color: '#6A5AE0' },
+          { code: 'DN', label: 'Disp. Noche', color: '#6A5AE0' }
+        ];
+        return defs.map(d => ({ ...d, count: count(d.code) })).filter(d => d.count > 0);
+      })(),
+      miUnidadEmpleados: this.miUnidadEmpleadosRaw.map(emp => ({
+        nombre: emp.nombre,
+        codes: emp.codes.map((code, idx) => {
+          const colors = { D: '#B9B0FF', N: '#3C2C85', F: '#f6b93b', V: '#16c98d' };
+          return { dayName: this.miHorarioSemanaDias[idx].dayName, code, style: `display:inline-block;min-width:16px;padding:1px 4px;border-radius:3px;font-size:9.5px;font-weight:700;background:${colors[code]}33;color:${colors[code]};` };
+        })
+      })),
+      goHome: this.goHome, goGeneral: this.goGeneral, goVehicular: this.goVehicular,
+      generalRows, noGeneralRows: generalRows.length === 0,
+      vehicularRows, noVehicularRows: vehicularRows.length === 0,
+      openGeneralForm: this.openGeneralForm, closeGeneralForm: this.closeGeneralForm,
+      showGeneralForm: s.showGeneralForm, genForm: s.genForm,
+      onGenField: {
+        nombres: (e) => this.setGenField('nombres', e.target.value),
+        cedula: (e) => this.setGenField('cedula', e.target.value),
+        area: (e) => this.setGenField('area', e.target.value),
+        responsable: (e) => this.setGenField('responsable', e.target.value),
+        empresa: (e) => this.setGenField('empresa', e.target.value),
+        observacion: (e) => this.setGenField('observacion', e.target.value)
+      },
+      saveGeneralIngreso: this.saveGeneralIngreso,
+      showGeneralSalida: s.showGeneralSalida, closeGeneralSalida: this.closeGeneralSalida,
+      salidaGenNombre: salidaGen ? salidaGen.nombres : '', genSalidaObs: s.genSalidaObs, onGenSalidaObs: this.onGenSalidaObs, saveGeneralSalida: this.saveGeneralSalida,
+      openScan: this.openScan, closeScan: this.closeScan, showScan: s.showScan, simulateScan: this.simulateScan,
+      openVehicularForm: this.openVehicularForm, closeVehicularForm: this.closeVehicularForm,
+      showVehicularForm: s.showVehicularForm, vehForm: s.vehForm, vehicularTipos: this.vehicularTipos,
+      onVehField: {
+        placa: (e) => this.setVehField('placa', e.target.value),
+        nombre: (e) => this.setVehField('nombre', e.target.value),
+        cedula: (e) => this.setVehField('cedula', e.target.value),
+        empresa: (e) => this.setVehField('empresa', e.target.value),
+        tipo: (e) => this.setVehField('tipo', e.target.value),
+        observacion: (e) => this.setVehField('observacion', e.target.value)
+      },
+      saveVehicularIngreso: this.saveVehicularIngreso,
+      showVehicularSalida: s.showVehicularSalida, closeVehicularSalida: this.closeVehicularSalida,
+      salidaVehPlaca: salidaVeh ? salidaVeh.placa : '', vehSalidaObs: s.vehSalidaObs, onVehSalidaObs: this.onVehSalidaObs, saveVehicularSalida: this.saveVehicularSalida
+    };
+  }
+}
+</script>
+</body>
+</html>
