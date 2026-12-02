@@ -26,7 +26,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      # ubuntu-latest runners ship with the Android SDK (ANDROID_HOME is preset).
+      - name: Android SDK
+        run: echo "ANDROID_HOME=$ANDROID_HOME" && ls "$ANDROID_HOME"
       - run: npm ci
       - name: Build web app and sync into Android project
         run: npm run apk:sync
