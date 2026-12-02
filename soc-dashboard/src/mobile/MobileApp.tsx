@@ -1,3 +1,4 @@
+import { enablePush, pushSupported } from './push';
 import { asset } from '../lib/asset';
 import { useEffect, useRef, useState } from 'react';
 import { C } from '../lib/theme';
@@ -139,6 +140,24 @@ export default function MobileApp() {
       )}
 
       {qrVisita && <QrVisita onClose={() => setQrVisita(false)} />}
+      {!demo && <PushHint />}
+    </div>
+  );
+}
+
+/** "Activar notificaciones" (avisos del Feed de Impacto, alertas). Must be triggered by a tap (iOS requirement). */
+function PushHint() {
+  const [state, setState] = useState(() => {
+    try { return pushSupported() && Notification.permission === 'default' && localStorage.getItem('m:pushHint') !== 'x' ? 'show' : 'hide'; } catch { return 'hide'; }
+  });
+  if (state !== 'show') return null;
+  const close = () => { setState('hide'); try { localStorage.setItem('m:pushHint', 'x'); } catch { /* ignore */ } };
+  return (
+    <div style={{ position: 'fixed', left: 12, right: 12, top: 'calc(56px + env(safe-area-inset-top, 0px))', zIndex: 90, background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 10, boxShadow: '0 8px 24px rgba(0,0,0,.5)' }}>
+      <i className="ri-notification-3-line" style={{ fontSize: 22, color: C.primary }} />
+      <div style={{ flex: 1, fontSize: 11, color: C.text }}><strong>Activar notificaciones</strong><div style={{ color: C.soft, fontSize: 10.5 }}>Reciba avisos y alertas del SOC al instante.</div></div>
+      <button onClick={async () => { await enablePush(); close(); }} style={{ padding: '7px 12px', border: 'none', borderRadius: 8, background: C.primary, color: '#fff', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}>Activar</button>
+      <i className="ri-close-line" role="button" aria-label="Cerrar" onClick={close} style={{ color: C.soft, fontSize: 18, cursor: 'pointer' }} />
     </div>
   );
 }

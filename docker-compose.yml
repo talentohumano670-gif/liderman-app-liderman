@@ -17,5 +17,18 @@ services:
     environment:
       DATABASE_URL: postgres://liderman:${DB_PASSWORD}@db:5432/liderman
     ports: ["8080:8080"]
+  backup:
+    image: postgres:16
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      PGHOST: db
+      PGUSER: liderman
+      PGPASSWORD: ${DB_PASSWORD}
+      PGDATABASE: liderman
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?Defina BACKUP_PASSPHRASE en .env}
+    volumes: [./scripts:/scripts:ro, ./backups:/backups]
+    # Un respaldo al arrancar y luego cada 24 h.
+    entrypoint: ["sh", "-c", "while true; do sh /scripts/backup.sh || echo 'RESPALDO FALLÓ'; sleep 86400; done"]
 volumes:
   dbdata:

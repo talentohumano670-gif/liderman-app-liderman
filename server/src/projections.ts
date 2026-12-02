@@ -59,6 +59,43 @@ const append = (ctx: Ctx, key: string, item: Json) =>
 const patch = (ctx: Ctx, key: string, fn: (item: Json) => Json) =>
   mutateKey(ctx.c, key, (list: Json[]) => list.map(x => (x?._uuid === ctx.op.ref ? fn(x) : x)));
 
+
+// ---------- Geocerca (rondas / visitas zonales) ----------
+/** Radius in meters around a punto de ronda; unit visits use 3×. */
+export const GEOCERCA_METROS = Number(process.env.GEOCERCA_METROS || 80);
+
+/** Great-circle distance in meters. */
+export function haversine(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const R = 6371000, toR = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * toR, dLng = (b.lng - a.lng) * toR;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+export type GeocercaEstado = 'Validada' | 'Fuera de geocerca' | 'Sin GPS';
+/** Compare the scan position with the target. Never rejects: the result is stored with the record. */
+export function geocerca(scan: Json, target: Json, radio: number): { geocerca: GeocercaEstado; distanciaMetros: number | null; radioMetros: number } {
+  // '' / null / undefined are "no coordinate" (Number('') would be 0).
+  const num = (v: unknown) => (v == null || (typeof v === 'string' && !v.trim()) ? NaN : Number(v));
+  const lat = num(scan?.lat), lng = num(scan?.lng), tLat = num(target?.lat), tLng = num(target?.lng);
+  if (![lat, lng, tLat, tLng].every(Number.isFinite)) return { geocerca: 'Sin GPS', distanciaMetros: null, radioMetros: radio };
+  const dist = Math.round(haversine({ lat, lng }, { lat: tLat, lng: tLng }));
+  return { geocerca: dist <= radio ? 'Validada' : 'Fuera de geocerca', distanciaMetros: dist, radioMetros: radio };
+}
+
+async function findPunto(ctx: Ctx, puntoId: unknown) {
+  const clientes: Json[] = (await getKey('clientes', ctx.c))?.value || [];
+  for (const cl of clientes) for (const u of cl.unidades || []) for (const p of u.puntosRonda || []) if (String(p.id) === String(puntoId)) return p;
+  return null;
+}
+
+async function findUnidad(ctx: Ctx, unidadId: unknown) {
+  if (unidadId == null) return null;
+  const clientes: Json[] = (await getKey('clientes', ctx.c))?.value || [];
+  for (const cl of clientes) for (const u of cl.unidades || []) if (String(u.id) === String(unidadId)) return u;
+  return null;
+}
+
 const handlers: Record<string, (ctx: Ctx) => Promise<{ key: string; version: number }[]>> = {
   async 'visita:create'(ctx) {
     const d = ctx.op.data;
@@ -174,21 +211,30 @@ const handlers: Record<string, (ctx: Ctx) => Promise<{ key: string; version: num
   },
   async 'ronda:create'(ctx) {
     const d = ctx.op.data;
+    const punto = await findPunto(ctx, d.puntoId);
+    const geo = geocerca(d, punto, GEOCERCA_METROS);
     const gps = d.lat != null ? `${d.lat}, ${d.lng}` : '—';
+    const fuera = geo.geocerca === 'Fuera de geocerca';
+    const estado = fuera ? 'FUERA DE GEOCERCA' : d.fueraDeHorario ? 'FUERA DE HORARIO' : 'FINALIZADA';
     return [
-      await append(ctx, 'checkIn', { _uuid: ctx.op.uuid, fecha: hora(ctx.at), agente: ctx.user.nombres, punto: s(d.puntoNombre, 120), cliente: ctx.cliente, lat: gps }),
+      await append(ctx, 'checkIn', { _uuid: ctx.op.uuid, fecha: hora(ctx.at), agente: ctx.user.nombres, punto: s(d.puntoNombre, 120), cliente: ctx.cliente, lat: gps, ...geo }),
       await append(ctx, 'rondas', {
         _uuid: ctx.op.uuid, _at: ctx.op.at, fecha: fechaCorta(ctx.at), horario: s(d.horario || hora(ctx.at), 20), ronda: s(d.ronda || 'Ronda programada', 120),
-        agente: ctx.user.nombres, punto: s(d.puntoNombre, 120), estado: d.fueraDeHorario ? 'FUERA DE HORARIO' : 'FINALIZADA',
-        estColor: d.fueraDeHorario ? '#f6b93b' : '#16c98d', observaciones: `Marcación QR · GPS ${gps}`, cliente: ctx.cliente, unidad: ctx.unidad,
+        agente: ctx.user.nombres, punto: s(d.puntoNombre, 120), estado,
+        estColor: estado === 'FINALIZADA' ? '#16c98d' : '#f6b93b',
+        observaciones: `Marcación ${d.via === 'nfc' ? 'NFC' : 'QR'} · GPS ${gps} · ${geo.geocerca}${geo.distanciaMetros != null ? ` (${geo.distanciaMetros} m)` : ''}`,
+        cliente: ctx.cliente, unidad: ctx.unidad, ...geo,
       }),
     ];
   },
   async 'visita_zonal:create'(ctx) {
     const d = ctx.op.data;
+    const unidad = await findUnidad(ctx, ctx.unidadId ?? d.unidadId);
+    const geo = geocerca(d, unidad, GEOCERCA_METROS * 3);
     return [await append(ctx, 'rondasSup', {
       _uuid: ctx.op.uuid, _at: ctx.op.at, fecha: `${fechaCorta(ctx.at)} ${hora(ctx.at)}`, supervisor: ctx.user.nombres, guardia: s(d.guardia || '—', 200),
-      lat: d.lat != null ? `${d.lat}, ${d.lng}` : '—', cliente: `${ctx.cliente} - ${ctx.unidad}`, observaciones: 'Ingreso a unidad (QR)', horaSalida: '—',
+      lat: d.lat != null ? `${d.lat}, ${d.lng}` : '—', cliente: `${ctx.cliente} - ${ctx.unidad}`,
+      observaciones: `Ingreso a unidad (QR) · ${geo.geocerca}${geo.distanciaMetros != null ? ` (${geo.distanciaMetros} m)` : ''}`, horaSalida: '—', ...geo,
     })];
   },
   async 'visita_zonal:salida'(ctx) {

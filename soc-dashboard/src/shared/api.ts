@@ -19,7 +19,17 @@ export const setToken = (t: string | null) => { token = t; };
 export const getToken = () => token;
 export const setUnauthorizedHandler = (fn: (() => void) | null) => { onUnauthorized = fn; };
 
-export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+/**
+ * Refresh-token handling: access tokens last 15 minutes. On a 401 the client asks the registered
+ * refresher for a new pair once (rotating refresh token) and retries the request.
+ */
+type Refresher = () => Promise<boolean>;
+let refresher: Refresher | null = null;
+let refreshing: Promise<boolean> | null = null;
+export const setRefreshHandler = (fn: Refresher | null) => { refresher = fn; };
+const refreshOnce = () => (refreshing ||= (refresher ? refresher() : Promise.resolve(false)).finally(() => { refreshing = null; }));
+
+export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown; signal?: AbortSignal } = {}, retried = false): Promise<T> {
   const res = await fetch(`${getApiBase()}/api${path}`, {
     method: opts.method || (opts.body !== undefined ? 'POST' : 'GET'),
     headers: { ...(opts.body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -27,9 +37,13 @@ export async function api<T = unknown>(path: string, opts: { method?: string; bo
     signal: opts.signal,
   });
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
+  let data: { error?: string } | null = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = null; }
   if (!res.ok) {
-    if (res.status === 401 && path !== '/auth/login') onUnauthorized?.();
+    if (res.status === 401 && !path.startsWith('/auth/login') && !path.startsWith('/auth/refresh')) {
+      if (!retried && refresher && await refreshOnce()) return api<T>(path, opts, true);
+      onUnauthorized?.();
+    }
     throw new ApiError(res.status, (data && data.error) || `Error ${res.status}`, data);
   }
   return data as T;
@@ -41,8 +55,10 @@ export interface SessionUser {
   fechaCreacion?: string; tipoSangre?: string; fechaNacimiento?: string;
 }
 
-export const login = (username: string, password: string) =>
-  api<{ token: string; user: SessionUser }>('/auth/login', { body: { username, password } });
+export interface Tokens { token: string; refreshToken: string; user: SessionUser }
+export const login = (username: string, password: string, device?: { deviceId?: string; deviceLabel?: string; canal?: 'web' | 'app' }) =>
+  api<Tokens>('/auth/login', { body: { username, password, ...device } });
+export const refreshTokens = (refreshToken: string) => api<Tokens>('/auth/refresh', { body: { refreshToken } });
 
 /** Subscribe to the server's live event stream. Returns an unsubscribe function. Reconnects automatically. */
 export function subscribeStream(onEvent: (e: { type: string; key?: string; [k: string]: unknown }) => void) {
@@ -53,7 +69,8 @@ export function subscribeStream(onEvent: (e: { type: string; key?: string; [k: s
     if (closed || !token) return;
     es = new EventSource(`${getApiBase()}/api/stream?token=${encodeURIComponent(token)}`);
     es.onmessage = m => { try { onEvent(JSON.parse(m.data)); } catch { /* ignore malformed */ } };
-    es.onerror = () => { es?.close(); retry = window.setTimeout(open, 5000); };
+    // On error (e.g. expired access token) renew the token before reconnecting.
+    es.onerror = () => { es?.close(); retry = window.setTimeout(() => { refreshOnce().finally(open); }, 5000); };
   };
   open();
   return () => { closed = true; es?.close(); window.clearTimeout(retry); };

@@ -1,13 +1,34 @@
 import { useEffect, useMemo, useState } from 'react';
 import { C } from '../../lib/theme';
-import { useMobile } from '../store';
+import { useMobile, isLider } from '../store';
 import type { Json } from '../store';
 import { QrScanner, parseQr } from '../Camera';
 import { currentPosition, lastPosition } from '../gps';
 import { Badge, ScreenHeader, horaLocal } from './M1_ui';
+import { nfcSupported, readNfcOnce, writeNfc } from '../nfc';
 import type { ScreenProps } from './M1_ui';
 
 const toMin = (h: string) => { const [a, b] = String(h || '').split(':').map(Number); return Number.isFinite(a) ? a * 60 + (b || 0) : NaN; };
+/** Geocerca radius shown on the phone (the server validates with GEOCERCA_METROS, default 80 m). */
+const RADIO_M = 80;
+const distM = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
+  const R = 6371000, r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.min(1, Math.sqrt(h))));
+};
+/** Fresh fix for geocerca (no cached position); falls back to the tracker's last position. */
+const freshPosition = (): Promise<{ lat: number; lng: number } | null> => new Promise(res => {
+  if (!('geolocation' in navigator)) return currentPosition().then(res);
+  navigator.geolocation.getCurrentPosition(
+    p => res({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }),
+    () => currentPosition().then(res),
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+  );
+});
+const num = (v: unknown) => (v == null || v === '' ? NaN : Number(v));
+/** Same payload as the SOC's punto QR (modules/B_shared.tsx). */
+const puntoPayload = (p: Json, unidadId: number) => `PUNTO|${p.id}|${p.nombre}|${p.lat}|${p.lng}|${p.horario || p.hora || ''}|UN-${unidadId}`;
+
 const todayDM = () => new Date().toLocaleDateString('es-EC', { day: '2-digit', month: '2-digit', timeZone: 'America/Guayaquil' });
 
 /** Local "Google-Maps-like" backgrounds (no map API, no tiles). */
@@ -64,19 +85,53 @@ export default function Rondas({ go }: ScreenProps) {
     top: `${14 + (maxLat - minLat > 1e-9 ? (maxLat - lat) / (maxLat - minLat) : 0.5) * 70}%`,
   });
 
-  const onScan = async (text: string) => {
-    setScan(false);
+  const [nfc, setNfc] = useState<{ cancel: () => void; mode: 'leer' | 'grabar'; punto?: Json } | null>(null);
+  const [confirm, setConfirm] = useState<{ text: string; go: () => void } | null>(null);
+  const lider = isLider(session?.user);
+
+  /** Validate a scanned payload (QR or NFC) and record the marking. Same path for both. */
+  const markPayload = async (text: string, via: 'qr' | 'nfc') => {
     const q = parseQr(text);
     if (q.kind !== 'punto') { setMsg({ text: 'El código escaneado no es un punto de ronda.', color: C.danger }); return; }
     const [id, nombre, , , hora, un] = q.parts;
     if (unidad && un && un !== `UN-${unidad.id}`) { setMsg({ text: 'Este punto pertenece a otra unidad. Verifique su asignación.', color: C.danger }); return; }
-    const punto = puntos.find(p => String(p.id) === id) || { id, nombre, horario: hora };
+    const punto = puntos.find(p => String(p.id) === id) || { id, nombre, horario: hora, lat: q.parts[2], lng: q.parts[3] };
     const sched = toMin(punto.horario || punto.hora || hora);
     const fuera = String(punto.tipo || 'Obligatorio') !== 'Aleatorio' && Number.isFinite(sched) && Math.abs(nowMin - sched) > 30;
-    const gps = await currentPosition();
-    enqueue('ronda', 'create', { puntoId: punto.id, puntoNombre: punto.nombre || nombre, lat: gps?.lat ?? null, lng: gps?.lng ?? null, horario: punto.horario || punto.hora || hora || '', fueraDeHorario: fuera });
-    navigator.vibrate?.(80);
-    setMsg({ text: `Punto "${punto.nombre || nombre}" marcado ${fuera ? 'fuera de horario' : 'correctamente'}${gps ? '' : ' (sin GPS)'}.`, color: fuera ? C.warning : C.success });
+    const gps = await freshPosition();
+    const target = { lat: num(punto.lat), lng: num(punto.lng) };
+    const dist = gps && Number.isFinite(target.lat) && Number.isFinite(target.lng) ? distM(gps, target) : null;
+    const record = () => {
+      enqueue('ronda', 'create', { puntoId: punto.id, puntoNombre: punto.nombre || nombre, lat: gps?.lat ?? null, lng: gps?.lng ?? null, horario: punto.horario || punto.hora || hora || '', fueraDeHorario: fuera, via });
+      navigator.vibrate?.(80);
+      const geo = dist == null ? ' · sin GPS, geocerca no validada' : dist <= RADIO_M ? ` · geocerca validada (${dist} m)` : ` · fuera de geocerca (${dist} m del punto)`;
+      const warn = fuera || (dist != null && dist > RADIO_M) || dist == null;
+      setMsg({ text: `Punto "${punto.nombre || nombre}" marcado ${fuera ? 'fuera de horario' : 'correctamente'}${geo}.`, color: warn ? C.warning : C.success });
+    };
+    // Warn before marking when the guard is outside the geocerca; the record is still allowed (and flagged).
+    if (dist != null && dist > RADIO_M) {
+      setConfirm({ text: `Está a ${dist} m del punto "${punto.nombre || nombre}" (radio permitido ${RADIO_M} m). La marcación quedará registrada como fuera de geocerca. ¿Desea continuar?`, go: record });
+      return;
+    }
+    record();
+  };
+
+  const onScan = async (text: string) => { setScan(false); await markPayload(text, 'qr'); };
+
+  const startNfcRead = () => {
+    setMsg(null);
+    const r = readNfcOnce();
+    setNfc({ cancel: r.cancel, mode: 'leer' });
+    r.result.then(t => { setNfc(null); markPayload(t, 'nfc'); }).catch(e => { setNfc(null); if ((e as Error).name !== 'AbortError') setMsg({ text: (e as Error).message, color: C.danger }); });
+  };
+
+  const startNfcWrite = (p: Json) => {
+    if (!unidad) return;
+    const ctrl = new AbortController();
+    setNfc({ cancel: () => ctrl.abort(), mode: 'grabar', punto: p });
+    writeNfc(puntoPayload(p, unidad.id), ctrl.signal)
+      .then(() => { setNfc(null); setMsg({ text: `Etiqueta NFC grabada para "${p.nombre}".`, color: C.success }); })
+      .catch(e => { setNfc(null); if ((e as Error).name !== 'AbortError') setMsg({ text: `No se pudo grabar la etiqueta: ${(e as Error).message}`, color: C.danger }); });
   };
 
   return (
@@ -98,7 +153,10 @@ export default function Rondas({ go }: ScreenProps) {
         {!puntos.length && <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#333', fontSize: 12, fontWeight: 600 }}>Sin puntos configurados</div>}
       </div>
       <div style={{ flex: 1, padding: '14px 16px' }}>
-        <button onClick={() => setScan(true)} style={{ width: '100%', padding: 11, border: 'none', borderRadius: 10, background: C.success, color: '#04231a', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', marginBottom: 12 }}><i className="ri-qr-scan-2-line" style={{ marginRight: 6 }} />Escanear QR del punto</button>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+          <button onClick={() => setScan(true)} style={{ flex: 1, padding: 11, border: 'none', borderRadius: 10, background: C.success, color: '#04231a', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}><i className="ri-qr-scan-2-line" style={{ marginRight: 6 }} />Escanear QR del punto</button>
+          {nfcSupported() && <button onClick={startNfcRead} style={{ flex: 1, padding: 11, border: `1px solid ${C.success}`, borderRadius: 10, background: 'transparent', color: C.success, fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}><i className="ri-nfc-line" style={{ marginRight: 6 }} />Marcar con NFC</button>}
+        </div>
         {msg && <div onClick={() => setMsg(null)} style={{ marginBottom: 12, padding: '8px 10px', borderRadius: 8, border: `1px solid ${msg.color}`, color: msg.color, fontSize: 11.5 }}>{msg.text}</div>}
         <div style={{ fontSize: 11, color: C.soft, marginBottom: 10 }}>Puntos de marcación — turno actual</div>
         {rows.map(r => (
@@ -111,6 +169,7 @@ export default function Rondas({ go }: ScreenProps) {
               </div>
               <Badge color={r.color}>{r.label}</Badge>
             </div>
+            {lider && nfcSupported() && unidad && <button onClick={() => startNfcWrite(r.p)} style={{ marginTop: 8, padding: '6px 10px', border: `1px dashed ${C.border}`, borderRadius: 8, background: 'transparent', color: C.soft, fontSize: 10.5, cursor: 'pointer' }}><i className="ri-nfc-line" style={{ marginRight: 4 }} />Grabar etiqueta NFC</button>}
             {r.overdue && <div style={{ marginTop: 8, padding: '8px 10px', background: `${C.danger}1a`, border: `1px solid ${C.danger}`, borderRadius: 8, fontSize: 10.5, color: C.danger, display: 'flex', alignItems: 'center', gap: 6 }}><i className="ri-alarm-warning-line" />Punto sin marcar — realice la ronda ahora</div>}
           </div>
         ))}
@@ -118,6 +177,26 @@ export default function Rondas({ go }: ScreenProps) {
         <div style={{ fontSize: 10, color: C.dim, textAlign: 'center', marginTop: 6 }}>Usuario: {session?.user.nombres}</div>
       </div>
       {scan && <QrScanner title="Escanear punto de ronda" onResult={onScan} onClose={() => setScan(false)} />}
+      {nfc && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(5,8,16,.85)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center' }}>
+          <i className="ri-nfc-line" style={{ fontSize: 64, color: C.success, animation: 'pulseDot 1.6s infinite' }} />
+          <div style={{ fontSize: 15, fontWeight: 700, marginTop: 14 }}>{nfc.mode === 'leer' ? 'Acerque el celular a la etiqueta NFC del punto' : `Acerque una etiqueta NFC para grabar "${nfc.punto?.nombre}"`}</div>
+          <div style={{ fontSize: 11.5, color: C.soft, marginTop: 6 }}>Mantenga la pantalla encendida y el NFC activado.</div>
+          <button onClick={() => { nfc.cancel(); setNfc(null); }} style={{ marginTop: 22, padding: '10px 22px', border: `1px solid ${C.border}`, borderRadius: 10, background: 'transparent', color: C.soft, fontSize: 12.5, cursor: 'pointer' }}>Cancelar</button>
+        </div>
+      )}
+      {confirm && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(5,8,16,.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <div role="alertdialog" style={{ background: C.bg, border: `1px solid ${C.warning}`, borderRadius: 14, padding: 18, maxWidth: 360 }}>
+            <div style={{ fontSize: 14, fontWeight: 700, color: C.warning, marginBottom: 8 }}><i className="ri-map-pin-range-line" style={{ marginRight: 6 }} />Fuera de geocerca</div>
+            <div style={{ fontSize: 12, color: C.text, lineHeight: 1.45 }}>{confirm.text}</div>
+            <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
+              <button onClick={() => setConfirm(null)} style={{ flex: 1, padding: 10, border: `1px solid ${C.border}`, borderRadius: 8, background: 'transparent', color: C.soft, fontSize: 12, cursor: 'pointer' }}>Cancelar</button>
+              <button onClick={() => { const go = confirm.go; setConfirm(null); go(); }} style={{ flex: 1, padding: 10, border: 'none', borderRadius: 8, background: C.warning, color: '#1b1300', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Marcar igual</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

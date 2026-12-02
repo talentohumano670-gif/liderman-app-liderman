@@ -1,4 +1,6 @@
+import { useCallback, useEffect, useState } from 'react';
 import { useApp } from '../store/AppStore';
+import { api } from '../shared/api';
 import { usePeople } from '../store/people';
 import { C, tint } from '../lib/theme';
 import type { Cliente, Unidad } from './B_shared';
@@ -52,6 +54,50 @@ export default function Dispositivos() {
           </tbody>
         </table>
       </div>
+      {state.serverMode && <SesionesActivas readOnly={!!state.readOnly} />}
+    </div>
+  );
+}
+
+interface Sesion { id: string; nombres: string; perfil: string; device_label: string | null; canal: string; ip: string | null; created_at: string; last_used: string }
+const fmt = (iso: string) => new Date(iso).toLocaleString('es-EC', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Guayaquil' });
+
+/** Open sessions per device with remote close (proforma: "cierre remoto de sesiones"). */
+function SesionesActivas({ readOnly }: { readOnly: boolean }) {
+  const [rows, setRows] = useState<Sesion[] | null>(null);
+  const [error, setError] = useState('');
+  const load = useCallback(() => {
+    if (readOnly) return;
+    api<Sesion[]>('/sessions').then(setRows).catch(e => setError((e as Error).message));
+  }, [readOnly]);
+  useEffect(() => { load(); const t = setInterval(load, 30000); return () => clearInterval(t); }, [load]);
+  const revoke = async (s: Sesion) => {
+    if (!confirm(`¿Cerrar la sesión de ${s.nombres} en "${s.device_label || s.canal}"? Deberá ingresar nuevamente.`)) return;
+    try { await api(`/sessions/${s.id}/revoke`, { body: {} }); load(); } catch (e) { setError((e as Error).message); }
+  };
+  if (readOnly) return null;
+  return (
+    <div style={{ ...statCard, marginTop: 16, overflowX: 'auto' }}>
+      <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}><i className="ri-shield-keyhole-line" style={{ color: C.primary }} />Sesiones abiertas por dispositivo</div>
+      {error && <div role="alert" style={{ color: C.danger, fontSize: 12, marginBottom: 8 }}>{error}</div>}
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
+        <thead><tr>{['Usuario', 'Perfil', 'Dispositivo', 'Inicio', 'Última actividad', ''].map(h => <th key={h} style={thS}>{h}</th>)}</tr></thead>
+        <tbody>
+          {(rows || []).map(s => (
+            <tr key={s.id} style={{ borderBottom: `1px solid ${C.border}` }}>
+              <td style={{ padding: '9px 8px', fontWeight: 600 }}>{s.nombres}</td>
+              <td style={{ padding: '9px 8px' }}>{s.perfil}</td>
+              <td style={{ padding: '9px 8px' }}><i className={s.canal === 'app' ? 'ri-smartphone-line' : 'ri-computer-line'} style={{ marginRight: 6, color: C.soft }} />{s.device_label || s.canal}</td>
+              <td style={{ padding: '9px 8px' }}>{fmt(s.created_at)}</td>
+              <td style={{ padding: '9px 8px' }}>{fmt(s.last_used)}</td>
+              <td style={{ padding: '9px 8px', textAlign: 'right' }}>
+                <button onClick={() => revoke(s)} style={{ padding: '5px 10px', border: `1px solid ${C.danger}`, borderRadius: 6, background: 'transparent', color: C.danger, fontSize: 11, fontWeight: 700, cursor: 'pointer' }}><i className="ri-logout-box-r-line" style={{ marginRight: 4 }} />Cerrar sesión</button>
+              </td>
+            </tr>
+          ))}
+          {rows && !rows.length && <tr><td colSpan={6} style={{ padding: 14, color: C.soft, textAlign: 'center' }}>No hay sesiones abiertas.</td></tr>}
+        </tbody>
+      </table>
     </div>
   );
 }

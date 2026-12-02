@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import Login from './Login';
 import Layout from './Layout';
 import { useApp } from './store/AppStore';
-import { api, login as apiLogin, setToken, setUnauthorizedHandler } from './shared/api';
+import { api, login as apiLogin, refreshTokens, setRefreshHandler, setToken, setUnauthorizedHandler } from './shared/api';
 import type { SessionUser } from './shared/api';
 import { demoAccounts, findDemo, serverReachable } from './shared/demoAccounts';
 
 const SESSION_KEY = 'app-liderman-soc:session';
-interface Saved { token?: string; username: string; demo?: boolean }
+interface Saved { token?: string; refreshToken?: string; username: string; demo?: boolean; remember?: boolean }
 const store = (remember: boolean) => (remember ? localStorage : sessionStorage);
 const readSaved = (): Saved | null => {
   try { const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY); return raw ? JSON.parse(raw) : null; } catch { return null; }
@@ -20,10 +20,25 @@ export default function App() {
   const [saved, setSaved] = useState<Saved | null>(readSaved);
   const [ready, setReady] = useState(false);
 
-  const logout = () => { clearSaved(); setToken(null); disconnect(); setSaved(null); };
+  const logout = () => {
+    if (readSaved()?.token) api('/auth/logout', { body: {} }).catch(() => {});
+    clearSaved(); setToken(null); disconnect(); setSaved(null);
+  };
 
   useEffect(() => {
     setUnauthorizedHandler(logout);
+    // Renew the 15-minute access token with the rotating refresh token.
+    setRefreshHandler(async () => {
+      const cur = readSaved();
+      if (!cur?.refreshToken) return false;
+      try {
+        const r = await refreshTokens(cur.refreshToken);
+        setToken(r.token);
+        const next = { ...cur, token: r.token, refreshToken: r.refreshToken };
+        try { store(!!cur.remember).setItem(SESSION_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+        return true;
+      } catch { return false; }
+    });
     (async () => {
       const s = readSaved();
       if (s?.token) {
@@ -33,7 +48,7 @@ export default function App() {
       }
       setReady(true);
     })();
-    return () => setUnauthorizedHandler(null);
+    return () => { setUnauthorizedHandler(null); setRefreshHandler(null); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -41,11 +56,14 @@ export default function App() {
   const login = async (username: string, password: string, remember: boolean): Promise<string | null> => {
     if (await serverReachable('')) {
       try {
-        const r = await apiLogin(username, password);
-        if (r.user.tipo === 'liderman' && r.user.perfil === 'Agente') return 'Los agentes ingresan desde la app celular.';
+        const r = await apiLogin(username, password, { canal: 'web', deviceLabel: `SOC web · ${navigator.platform || 'navegador'}` });
+        if (r.user.tipo === 'liderman' && r.user.perfil === 'Agente') {
+          setToken(r.token); await api('/auth/logout', { body: {} }).catch(() => {}); setToken(null);
+          return 'Los agentes ingresan desde la app celular.';
+        }
         setToken(r.token);
         await connect(r.user);
-        const s = { token: r.token, username: r.user.username };
+        const s = { token: r.token, refreshToken: r.refreshToken, username: r.user.username, remember };
         try { store(remember).setItem(SESSION_KEY, JSON.stringify(s)); } catch { /* ignore */ }
         setSaved(s);
         return null;

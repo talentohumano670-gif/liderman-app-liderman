@@ -9,7 +9,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { get, set, del } from 'idb-keyval';
-import { api, ApiError, setToken, setUnauthorizedHandler, subscribeStream } from '../shared/api';
+import { disablePush, refreshPushSubscription } from './push';
+import { api, ApiError, setToken, setUnauthorizedHandler, setRefreshHandler, refreshTokens, subscribeStream } from '../shared/api';
 import type { SessionUser } from '../shared/api';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -32,7 +33,19 @@ export interface Bootstrap {
   liderbotNumero?: string; asistenciaHistorial?: Json[];
 }
 
-interface Session { token: string; user: SessionUser; demo?: boolean }
+interface Session { token: string; refreshToken?: string; user: SessionUser; demo?: boolean }
+
+/** Stable id for this installation, sent at login so the SOC can list and revoke sessions per device. */
+async function deviceId() {
+  let id = await get<string>('m:deviceId');
+  if (!id) { id = crypto.randomUUID(); await set('m:deviceId', id); }
+  return id;
+}
+const deviceLabel = () => {
+  const ua = navigator.userAgent;
+  const m = ua.match(/Android [\d.]+;[^;)]*|iPhone OS [\d_]+|iPad/);
+  return `${'Capacitor' in window ? 'App Android' : 'Navegador'} · ${m ? m[0].replace(/_/g, '.') : ua.slice(0, 60)}`;
+};
 
 interface MobileCtx {
   session: Session | null;
@@ -139,29 +152,59 @@ export function MobileProvider({ children }: { children: ReactNode }) {
     if (!session || session.demo) return;
     // Opening the app with a session marks the user as active in the SOC's Radar Operativo.
     api('/presence', { body: { estado: 'activo' } }).catch(() => {});
+    refreshPushSubscription();
     refresh().then(() => syncNow());
     let timer: number | undefined;
     const unsub = subscribeStream(() => { window.clearTimeout(timer); timer = window.setTimeout(refresh, 800); });
     return () => { unsub(); window.clearTimeout(timer); };
   }, [session, refresh, syncNow]);
 
+  const loggingOut = useRef(false);
   const logout = useCallback(async () => {
+    if (loggingOut.current) return;
+    loggingOut.current = true;
+    try {
     // The queue is kept on purpose: unsynced records are sent after the next login.
     if (session?.demo) await saveQueue([]); // demo records are local only
     else if (navigator.onLine) {
       // Closing the session marks the user as inactive in the SOC (best effort, 4 s max).
-      await Promise.race([api('/presence', { body: { estado: 'inactivo' } }).catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
+      const closeOnServer = async () => {
+        await disablePush().catch(() => {});
+        await api('/presence', { body: { estado: 'inactivo' } }).catch(() => {});
+        await api('/auth/logout', { body: {} }).catch(() => {});
+      };
+      await Promise.race([closeOnServer(), new Promise(r => setTimeout(r, 4000))]);
     }
     setToken(null); setSession(null); setBoot(null);
     await Promise.all([del(K.session), del(K.boot)]);
+    } finally { loggingOut.current = false; }
   }, [session, saveQueue]);
 
   useEffect(() => { setUnauthorizedHandler(() => { logout(); }); return () => setUnauthorizedHandler(null); }, [logout]);
 
+  // Renew the 15-minute access token with the rotating refresh token.
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
+  useEffect(() => {
+    setRefreshHandler(async () => {
+      const cur = sessionRef.current;
+      if (!cur?.refreshToken || !navigator.onLine) return false;
+      try {
+        const r = await refreshTokens(cur.refreshToken);
+        setToken(r.token);
+        const next = { ...cur, token: r.token, refreshToken: r.refreshToken, user: r.user };
+        sessionRef.current = next;
+        setSession(next); await set(K.session, next);
+        return true;
+      } catch { return false; }
+    });
+    return () => setRefreshHandler(null);
+  }, []);
+
   const login = useCallback(async (username: string, password: string) => {
-    const r = await (await import('../shared/api')).login(username, password);
+    const r = await (await import('../shared/api')).login(username, password, { deviceId: await deviceId(), deviceLabel: deviceLabel(), canal: 'app' });
     setToken(r.token);
-    const s = { token: r.token, user: r.user };
+    const s = { token: r.token, refreshToken: r.refreshToken, user: r.user };
     await set(K.session, s);
     setSession(s);
   }, []);

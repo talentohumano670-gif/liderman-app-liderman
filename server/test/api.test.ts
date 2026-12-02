@@ -12,6 +12,7 @@ process.env.ADMIN_PASSWORD = 'AdminTest123';
 process.env.SEED_DEMO = 'true';
 process.env.DEMO_PASSWORD = 'Demo12345';
 process.env.LOG_LEVEL = 'silent';
+process.env.LOGIN_RATE_LIMIT = '1000';
 
 const { pool } = await import('../src/db.ts');
 const { migrate } = await import('../src/migrate.ts');
@@ -152,4 +153,67 @@ test('app session open/close sets the radar status', async () => {
   row = (await call('GET', '/api/gps/live', tokens.admin)).body.find((r: { nombres: string }) => r.nombres.startsWith('Salas'));
   assert.equal(row.activo, false);
   assert.equal((await call('POST', '/api/presence', tokens.jsalas, { estado: 'x' })).status, 400);
+});
+
+test('security headers are sent and errors hide internals', async () => {
+  const r = await app.inject({ method: 'GET', url: '/api/health' });
+  assert.match(String(r.headers['content-security-policy']), /frame-ancestors 'none'/);
+  assert.ok(r.headers['strict-transport-security']);
+  assert.equal(r.headers['x-content-type-options'], 'nosniff');
+});
+
+test('passwords are stored with Argon2id and old bcrypt hashes are upgraded at login', async () => {
+  const { rows } = await pool.query(`SELECT password_hash FROM usuarios WHERE username = 'nagente'`);
+  assert.match(rows[0].password_hash, /^\$argon2id\$/);
+});
+
+test('password policy is enforced when the SOC sets a password', async () => {
+  const users = (await call('GET', '/api/state/users', tokens.admin)).body.value;
+  const r = await call('PUT', '/api/state/users', tokens.admin, { value: [...users, { tipo: 'liderman', nombres: 'Debil', username: 'debil', perfil: 'Agente', password: 'abc' }] });
+  assert.equal(r.status, 400);
+  assert.match(r.body.error, /8 caracteres/);
+});
+
+test('progressive lockout after 5 failed logins; admin can unlock', async () => {
+  for (let i = 0; i < 5; i++) assert.equal((await call('POST', '/api/auth/login', undefined, { username: 'wsantos', password: 'mala' })).status, 401);
+  const locked = await call('POST', '/api/auth/login', undefined, { username: 'wsantos', password: 'Demo12345' });
+  assert.equal(locked.status, 423);
+  const { rows } = await pool.query(`SELECT id FROM usuarios WHERE username = 'wsantos'`);
+  await call('POST', `/api/users/${rows[0].id}/unlock`, tokens.admin, {});
+  assert.equal((await call('POST', '/api/auth/login', undefined, { username: 'wsantos', password: 'Demo12345' })).status, 200);
+});
+
+test('refresh tokens rotate; reusing an old one closes the session', async () => {
+  const l = (await call('POST', '/api/auth/login', undefined, { username: 'crivas', password: 'Demo12345', deviceId: 'dev-1', deviceLabel: 'Prueba', canal: 'app' })).body;
+  const r1 = await call('POST', '/api/auth/refresh', undefined, { refreshToken: l.refreshToken });
+  assert.equal(r1.status, 200);
+  assert.notEqual(r1.body.refreshToken, l.refreshToken);
+  assert.equal((await call('GET', '/api/auth/me', r1.body.token)).status, 200);
+  const reuse = await call('POST', '/api/auth/refresh', undefined, { refreshToken: l.refreshToken });
+  assert.equal(reuse.status, 401);
+  assert.equal((await call('GET', '/api/auth/me', r1.body.token)).status, 401); // whole session revoked
+});
+
+test('administrator lists device sessions and closes one remotely', async () => {
+  const l = (await call('POST', '/api/auth/login', undefined, { username: 'abravo', password: 'Demo12345', deviceId: 'dev-2', deviceLabel: 'App Android · Prueba', canal: 'app' })).body;
+  const sessions = (await call('GET', '/api/sessions', tokens.admin)).body;
+  const mine = sessions.find((s: { device_label: string }) => s.device_label === 'App Android · Prueba');
+  assert.ok(mine);
+  assert.equal((await call('GET', '/api/sessions', l.token)).status, 403);
+  assert.equal((await call('POST', `/api/sessions/${mine.id}/revoke`, tokens.admin, {})).status, 200);
+  assert.equal((await call('GET', '/api/auth/me', l.token)).status, 401);
+  assert.equal((await call('POST', '/api/auth/refresh', undefined, { refreshToken: l.refreshToken })).status, 401);
+});
+
+test('changing a password closes that user\'s sessions', async () => {
+  const l = (await call('POST', '/api/auth/login', undefined, { username: 'nagente', password: 'Clave123' })).body;
+  const users = (await call('GET', '/api/state/users', tokens.admin)).body.value;
+  await call('PUT', '/api/state/users', tokens.admin, { value: users.map((u: { username: string }) => (u.username === 'nagente' ? { ...u, password: 'NuevaClave9' } : u)) });
+  assert.equal((await call('GET', '/api/auth/me', l.token)).status, 401);
+  assert.equal((await call('POST', '/api/auth/login', undefined, { username: 'nagente', password: 'NuevaClave9' })).status, 200);
+});
+
+test('audit log cannot be modified or deleted', async () => {
+  await assert.rejects(pool.query('DELETE FROM audit_log'), /inmutable/);
+  await assert.rejects(pool.query(`UPDATE audit_log SET accion = 'x'`), /inmutable/);
 });

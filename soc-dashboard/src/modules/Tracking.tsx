@@ -28,24 +28,35 @@ const ago = (iso?: string) => {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
   return m < 1 ? 'hace segundos' : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m / 60)} h`;
 };
+/** Active in the app but no GPS report for more than 30 minutes (or never). */
+const STALE_MS = 30 * 60000;
+const lastReport = (p: FieldPerson, t?: GeoPoint[]) => t?.at(-1)?.at || p.lastSeen;
+export const sinUbicacion = (p: FieldPerson, t?: GeoPoint[]) => {
+  if (!p.activo) return false;
+  const last = lastReport(p, t);
+  return !last || Date.now() - Date.parse(last) > STALE_MS;
+};
+const STALE_BADGE = `<span style="margin-top:2px;padding:1px 5px;border-radius:5px;background:#f1556c;color:#fff;font:700 9px sans-serif;white-space:nowrap;">Sin ubicación &gt; 30 min</span>`;
+
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** Face marker: the person's photo (or initials) in a ring colored by app-session status. */
-function faceIcon(p: FieldPerson, selected: boolean) {
+function faceIcon(p: FieldPerson, selected: boolean, stale = false) {
   const color = statusColors[p.status];
   const size = selected ? 52 : 42;
   const src = p.foto || avatarUrl(p.name, p.role === 'agentes' ? '6A5AE0' : '16c98d');
   const first = p.name.split(/\s+/).slice(-2).join(' ');
   return L.divIcon({
     className: '',
-    iconSize: [size, size + 18],
+    iconSize: [size, size + (stale ? 34 : 18)],
     iconAnchor: [size / 2, size / 2],
     html: `<div style="display:flex;flex-direction:column;align-items:center;filter:${p.activo ? 'none' : 'grayscale(1)'};">
       <div style="position:relative;width:${size}px;height:${size}px;">
         ${p.status === 'online' ? `<span style="position:absolute;inset:-6px;border-radius:50%;background:${color}55;animation:pulseDot 1.6s infinite;"></span>` : ''}
-        <img src="${esc(src)}" style="position:relative;width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:3px solid ${color};box-shadow:0 2px 8px rgba(0,0,0,.45);background:#22304a;" />
+        <img src="${esc(src)}" style="position:relative;width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:3px solid ${stale ? '#f1556c' : color};box-shadow:0 2px 8px rgba(0,0,0,.45);background:#22304a;" />
       </div>
       <span style="margin-top:3px;padding:1px 6px;border-radius:6px;background:#0e1526e6;color:#fff;font:600 10px sans-serif;white-space:nowrap;">${esc(first)}</span>
+      ${stale ? STALE_BADGE : ''}
     </div>`,
   });
 }
@@ -63,6 +74,7 @@ export default function Tracking() {
   const listed = rolePeople.filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
   const selected = people.find(p => p.id === selectedId);
   const activos = rolePeople.filter(p => p.activo).length;
+  const stale = rolePeople.filter(p => sinUbicacion(p, geo[p.id])).length;
 
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
@@ -103,7 +115,7 @@ export default function Tracking() {
       if (!t?.length) continue;
       const last = t[t.length - 1];
       pts.push([last.lat, last.lng]);
-      L.marker([last.lat, last.lng], { icon: faceIcon(p, p.id === selectedId), zIndexOffset: p.id === selectedId ? 1000 : p.activo ? 500 : 0 })
+      L.marker([last.lat, last.lng], { icon: faceIcon(p, p.id === selectedId, sinUbicacion(p, t)), zIndexOffset: p.id === selectedId ? 1000 : p.activo ? 500 : 0 })
         .on('click', () => setState({ selectedPersonId: p.id }))
         .bindTooltip(`${p.name} · ${p.activo ? 'Activo' : 'Sesión cerrada'}`, { direction: 'top', offset: [0, -24] })
         .addTo(g);
@@ -146,6 +158,7 @@ export default function Tracking() {
         </div>
         <div style={{ fontSize: 12, color: C.soft, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
           <span><span style={{ color: C.success, fontWeight: 700 }}>{activos}</span> activos de {rolePeople.length}</span>
+          {stale > 0 && <span role="status" style={{ padding: '2px 8px', borderRadius: 6, background: `${C.danger}26`, color: C.danger, fontWeight: 700 }}><i className="ri-signal-wifi-error-line" style={{ marginRight: 4 }} />{stale} sin ubicación &gt; 30 min</span>}
           <span>Seleccionado: <strong style={{ color: C.text }}>{selected?.name || '—'}</strong></span>
         </div>
       </div>
@@ -186,6 +199,7 @@ export default function Tracking() {
                   <div style={{ fontSize: 10.5, color: p.activo ? C.success : C.soft }}>
                     {p.activo ? 'Activo' : 'Sesión cerrada'} <span style={{ color: C.soft }}>· {p.perfil} · {geo[p.id]?.length ? ago(geo[p.id].at(-1)?.at || p.lastSeen) : 'sin ubicación'}</span>
                   </div>
+                  {sinUbicacion(p, geo[p.id]) && <span style={{ display: 'inline-block', marginTop: 3, padding: '1px 6px', borderRadius: 5, background: C.danger, color: '#fff', fontSize: 9.5, fontWeight: 700 }}>Sin ubicación &gt; 30 min</span>}
                 </div>
               </div>
             ))}

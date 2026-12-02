@@ -5,12 +5,13 @@ import { pool, tx, audit } from './db.ts';
 import { authenticate, requireAdmin, publicUser } from './auth.ts';
 import { getAll, getKey, putKey, mutateKey, VersionConflict, ADMIN_ONLY_KEYS, TRANSIENT_KEY } from './state.ts';
 import type { Json } from './state.ts';
-import { listUsers, upsertUsersFromSoc, isAdmin } from './users.ts';
+import { listUsers, upsertUsersFromSoc, isAdmin, PolicyError } from './users.ts';
 import type { DbUser } from './users.ts';
 import { applyOp, opSchema, Forbidden, fecha, hora } from './projections.ts';
 import { bus, publish } from './events.ts';
 import type { BusEvent } from './events.ts';
 import { config } from './config.ts';
+import { newEventsPushPayloads, sendPushToAll, sendPushToSupervision } from './push.ts';
 
 const KEY_RE = /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/;
 
@@ -49,13 +50,18 @@ export async function apiRoutes(app: FastifyInstance) {
     if (body?.value === undefined) return reply.code(400).send({ error: 'Falta value' });
     if (key === 'users') {
       if (!Array.isArray(body.value)) return reply.code(400).send({ error: 'users debe ser una lista' });
-      const credentials = await tx(c => upsertUsersFromSoc(c, body.value));
+      let credentials;
+      try { credentials = await tx(c => upsertUsersFromSoc(c, body.value)); }
+      catch (e) { if (e instanceof PolicyError) return reply.code(400).send({ error: e.message }); throw e; }
       await audit(req.user.username, 'usuarios_actualizados', { nuevos: credentials.map(c => c.username) });
       publish({ type: 'state', key: 'users', version: Date.now() });
       return { version: 0, value: await listUsers(), credentials };
     }
     try {
+      const prevEvents = key === 'events' ? (await getKey('events'))?.value : undefined;
       const version = await putKey(key, body.value, body.version);
+      // New Feed de Impacto avisos → push notification to the phones.
+      if (key === 'events') for (const p of newEventsPushPayloads(prevEvents, body.value)) sendPushToAll(p).catch(() => {});
       return { version };
     } catch (e) {
       if (e instanceof VersionConflict) {
@@ -79,6 +85,7 @@ export async function apiRoutes(app: FastifyInstance) {
         r.touched.forEach(t => publish({ type: 'state', ...t }));
         if (op.data.tipo === 'alerta' && !r.duplicate) {
           publish({ type: 'alerta', tipo: String(op.data.data.tipo || 'PÁNICO'), usuario: req.user.nombres, cliente: '', at: op.data.at });
+          sendPushToSupervision({ title: String(op.data.data.tipo || 'PÁNICO'), body: `${req.user.nombres} activó una alerta`, url: 'app.html', tag: `alerta-${op.data.uuid}` }).catch(() => {});
         }
         results.push({ uuid: op.data.uuid, action: op.data.action, status: r.duplicate ? 'duplicate' : 'ok' });
       } catch (e) {
