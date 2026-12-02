@@ -53,15 +53,12 @@ export default function Login() {
       </div>
 
       <form onSubmit={submit} style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', padding: '32px 26px', paddingTop: 'calc(32px + env(safe-area-inset-top, 0px))', paddingBottom: 'calc(24px + env(safe-area-inset-bottom, 0px))', maxWidth: 480, width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
-        <div style={{ marginTop: 20, marginBottom: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div>
-            <img src={asset('/uploads/liderman_sin_fondo.png')} alt="Liderman" style={{ height: 26 }} />
-            <div style={{ fontSize: 9, letterSpacing: 1.5, color: C.text, opacity: 0.85, marginTop: 6 }}>APP LIDERMAN — ECOSISTEMA DE INFORMACIÓN</div>
-          </div>
+        <div style={{ marginTop: 20, marginBottom: 'auto', display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-start' }}>
           <i className="ri-settings-3-line" role="button" aria-label="Servidor" onClick={() => { setServer(getApiBase()); setServerOpen(true); }} style={{ fontSize: 20, color: C.text, opacity: 0.8, cursor: 'pointer', padding: 6 }} />
         </div>
 
-        <div style={{ margin: '40px 0 26px' }}>
+        <img src={asset('/uploads/app-liderman-logo.png')} alt="App Liderman — Bitácora Digital" style={{ height: 150, width: 150, display: 'block', margin: '24px auto 0', filter: 'drop-shadow(0 6px 24px rgba(40,210,230,.25))' }} />
+        <div style={{ margin: '24px 0 26px' }}>
           <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: '#fff', lineHeight: 1.2 }}>Bienvenido a<br />App Liderman.</h1>
           <p style={{ margin: '8px 0 0', fontSize: 11.5, color: C.text, opacity: 0.85 }}>Monitoreo, bitácoras y control operativo en un solo ecosistema de información.</p>
         </div>

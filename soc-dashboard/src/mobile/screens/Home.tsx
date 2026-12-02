@@ -48,10 +48,10 @@ export default function Home({ go }: ScreenProps) {
     <div style={{ padding: '20px 16px', position: 'relative', overflow: 'hidden', minHeight: '100%', boxSizing: 'border-box' }}>
       <img src={asset('/uploads/pasted-1787502536697-0.png')} alt="" style={{ position: 'absolute', top: 0, left: '-75%', width: '150%', height: '100%', objectFit: 'cover', opacity: 0.1, pointerEvents: 'none', zIndex: 0 }} />
       <div style={{ position: 'relative', zIndex: 1 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-          <img src={asset('/uploads/liderman_sin_fondo.png')} alt="Liderman" style={{ height: 26 }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
+          <img src={asset('/uploads/app-liderman-logo.png')} alt="App Liderman — Bitácora Digital" style={{ height: 64, width: 64 }} />
+          <div style={{ fontSize: 9, letterSpacing: 1.5, color: C.dim }}>ECOSISTEMA DE INFORMACIÓN</div>
         </div>
-        <div style={{ fontSize: 9, letterSpacing: 1.5, color: C.dim, marginBottom: 22 }}>APP LIDERMAN — ECOSISTEMA DE INFORMACIÓN</div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 24, position: 'relative' }}>
           {user.foto
