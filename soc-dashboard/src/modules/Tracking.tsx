@@ -59,6 +59,7 @@ export default function Tracking() {
           </svg>
           {rolePeople.map(p => {
             const t = trails[p.id];
+            if (!t?.length) return null; // no GPS position reported yet
             const [top, left] = t[t.length - 1];
             const active = selectedId === p.id;
             const color = statusColors[p.status];

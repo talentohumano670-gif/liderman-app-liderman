@@ -28,11 +28,12 @@ export function demoBootstrap(rol: 'agente' | 'lider'): Bootstrap {
     eventos: s.events, colaboradores: s.colaboradores,
     enSede: {
       visitas: s.bitacoras.map((b: object, i: number) => ({ ...b, _uuid: `00000000-0000-4000-8000-00000000000${i}`, estado: 'En Sede' })),
-      vehiculos: s.vehicularLog.filter((v: { horaSalida: string }) => v.horaSalida === '—'),
+      vehiculos: s.vehicularLog.filter((v: { horaSalida: string }) => v.horaSalida === '—').map((v: object, i: number) => ({ ...v, _uuid: `20000000-0000-4000-8000-00000000000${i}` })),
       empleados: s.empleadosLog.filter((e: { horaSalida: string }) => e.horaSalida === '—'),
     },
     asistenciaActiva: null,
     consignas: s.consignasLog, rondas: s.rondas, incidencias: s.incidenciasMovil.map((x: object, i: number) => ({ ...x, _uuid: `10000000-0000-4000-8000-00000000000${i}`, fotos: [] })),
-    zonal, numeroAdmin: s.liderbot.numeroAdmin,
+    zonal, numeroAdmin: s.liderbot.numeroAdmin, liderbotNumero: s.liderbot.numero,
+    asistenciaHistorial: s.asistenciaAgentesLog.filter((a: { nombre: string }) => a.nombre === 'Luis Cárdenas'),
   };
 }

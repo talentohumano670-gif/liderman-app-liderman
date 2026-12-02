@@ -29,6 +29,7 @@ export interface Bootstrap {
   enSede: { visitas: Json[]; vehiculos: Json[]; empleados: Json[] };
   asistenciaActiva: Json | null; consignas: Json[]; rondas: Json[]; incidencias: Json[];
   zonal: Json[]; numeroAdmin: string;
+  liderbotNumero?: string; asistenciaHistorial?: Json[];
 }
 
 interface Session { token: string; user: SessionUser; demo?: boolean }

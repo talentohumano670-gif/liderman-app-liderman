@@ -44,7 +44,7 @@ export function CameraCapture({ facing = 'environment', title = 'Tomar foto', on
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     // Timestamp watermark: evidence of when the photo was taken.
     ctx.font = `${Math.round(canvas.width / 30)}px sans-serif`; ctx.fillStyle = 'rgba(0,0,0,.5)';
-    const stamp = new Date().toLocaleString('es-EC');
+    const stamp = new Date().toLocaleString('es-EC', { timeZone: 'America/Guayaquil' });
     ctx.fillRect(0, canvas.height - canvas.width / 18, canvas.width, canvas.width / 18);
     ctx.fillStyle = '#fff'; ctx.fillText(`App Liderman · ${stamp}`, 10, canvas.height - canvas.width / 60);
     onCapture(canvas.toDataURL('image/jpeg', 0.7));

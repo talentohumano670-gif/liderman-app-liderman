@@ -138,6 +138,8 @@ export async function apiRoutes(app: FastifyInstance) {
       incidencias: (val('incidenciasMovil') as Json[]).filter(i => i.agente === u.nombres || zonalUnidades.has(i.unidad)),
       zonal,
       numeroAdmin: (st.liderbot?.value as Json)?.numeroAdmin || '',
+      liderbotNumero: (st.liderbot?.value as Json)?.enabled === false ? '' : (st.liderbot?.value as Json)?.numero || '',
+      asistenciaHistorial: asistencia.filter(a => a.nombre === u.nombres || u.nombres.includes(a.nombre)).slice(0, 30),
     };
   });
 
