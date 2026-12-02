@@ -4,6 +4,8 @@ import { resolve } from 'node:path'
 
 // Two entry points: the SOC (index.html) and the installable mobile app (app.html).
 export default defineConfig({
+  // BASE_PATH lets the same build run under a sub-path (e.g. GitHub Pages: /liderman-app-liderman/).
+  base: process.env.BASE_PATH || '/',
   plugins: [react()],
   build: {
     rollupOptions: {

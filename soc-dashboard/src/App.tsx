@@ -4,6 +4,7 @@ import Layout from './Layout';
 import { useApp } from './store/AppStore';
 import { api, login as apiLogin, setToken, setUnauthorizedHandler } from './shared/api';
 import type { SessionUser } from './shared/api';
+import { demoAccounts, findDemo, serverReachable } from './shared/demoAccounts';
 
 const SESSION_KEY = 'app-liderman-soc:session';
 interface Saved { token?: string; username: string; demo?: boolean }
@@ -13,10 +14,6 @@ const readSaved = (): Saved | null => {
 };
 const clearSaved = () => { try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } };
 
-/** Is the API server reachable? Without it the SOC runs in demo mode with local data. */
-async function serverAvailable() {
-  try { await api('/health'); return true; } catch { return false; }
-}
 
 export default function App() {
   const { connect, disconnect } = useApp();
@@ -42,7 +39,7 @@ export default function App() {
 
   /** Returns an error message, or null on success. */
   const login = async (username: string, password: string, remember: boolean): Promise<string | null> => {
-    if (await serverAvailable()) {
+    if (await serverReachable('')) {
       try {
         const r = await apiLogin(username, password);
         if (r.user.tipo === 'liderman' && r.user.perfil === 'Agente') return 'Los agentes ingresan desde la app celular.';
@@ -56,8 +53,10 @@ export default function App() {
         return (e as Error).message;
       }
     }
-    // No server: demo mode with the design's data.
-    const s = { username, demo: true };
+    // No server: demo mode with the design's data, demo accounts only.
+    const demo = findDemo(demoAccounts.soc, username, password);
+    if (!demo) return 'Usuario o contraseña incorrectos.';
+    const s = { username: demo.username, demo: true };
     try { store(remember).setItem(SESSION_KEY, JSON.stringify(s)); } catch { /* ignore */ }
     setSaved(s);
     return null;

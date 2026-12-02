@@ -1,3 +1,4 @@
+import { absAsset } from './asset';
 import * as XLSX from 'xlsx';
 
 /** Trigger a browser download for a Blob or data URL. */
@@ -49,7 +50,7 @@ export function printRecordPdf(titulo: string, columns: string[], values: unknow
   if (!w) return;
   const rows = columns.map((c, i) => `<tr><td style="padding:6px 10px;color:#666;">${escHtml(c)}</td><td style="padding:6px 10px;font-weight:600;">${escHtml(values[i])}</td></tr>`).join('');
   const img = photo ? `<img src="${escHtml(photo)}" style="width:120px;height:120px;object-fit:cover;border-radius:8px;margin:10px 0;"/>` : '';
-  w.document.write(`<html><head><title>${escHtml(titulo)}</title></head><body style="font-family:sans-serif;padding:40px;"><img src="${location.origin}/uploads/liderman_sin_fondo.png" style="height:40px;float:right;"/><h2>${escHtml(titulo)}</h2><p>App Liderman "Ecosistema de Información" — ${new Date().toLocaleString('es-EC')}</p>${img}<table>${rows}</table></body></html>`);
+  w.document.write(`<html><head><title>${escHtml(titulo)}</title></head><body style="font-family:sans-serif;padding:40px;"><img src="${absAsset('/uploads/liderman_sin_fondo.png')}" style="height:40px;float:right;"/><h2>${escHtml(titulo)}</h2><p>App Liderman "Ecosistema de Información" — ${new Date().toLocaleString('es-EC')}</p>${img}<table>${rows}</table></body></html>`);
   w.document.close();
   w.onload = () => w.print();
 }
@@ -61,7 +62,7 @@ export function printTablePdf(opts: { titulo: string; meta?: [string, string][];
   const meta = (opts.meta || []).map(([k, v]) => `<div><span style="color:#666;">${escHtml(k)}:</span> <strong>${escHtml(v)}</strong></div>`).join('');
   const head = opts.columns.map(c => `<th style="text-align:left;padding:6px 8px;border-bottom:2px solid #3C2C85;font-size:11px;">${escHtml(c)}</th>`).join('');
   const body = opts.rows.map(r => `<tr>${r.map(v => `<td style="padding:6px 8px;border-bottom:1px solid #ddd;font-size:11px;">${escHtml(v)}</td>`).join('')}</tr>`).join('');
-  w.document.write(`<html><head><title>${escHtml(opts.titulo)}</title></head><body style="font-family:sans-serif;padding:32px;"><img src="${location.origin}/uploads/liderman_sin_fondo.png" style="height:40px;float:right;"/><h2 style="margin:0 0 8px;">${escHtml(opts.titulo)}</h2><div style="font-size:12px;margin-bottom:16px;line-height:1.6;">${meta}</div><table style="width:100%;border-collapse:collapse;"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table><p style="font-size:10px;color:#888;margin-top:24px;">Información confidencial, propiedad de Asevig Liderman Cia. Ltda.</p></body></html>`);
+  w.document.write(`<html><head><title>${escHtml(opts.titulo)}</title></head><body style="font-family:sans-serif;padding:32px;"><img src="${absAsset('/uploads/liderman_sin_fondo.png')}" style="height:40px;float:right;"/><h2 style="margin:0 0 8px;">${escHtml(opts.titulo)}</h2><div style="font-size:12px;margin-bottom:16px;line-height:1.6;">${meta}</div><table style="width:100%;border-collapse:collapse;"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table><p style="font-size:10px;color:#888;margin-top:24px;">Información confidencial, propiedad de Asevig Liderman Cia. Ltda.</p></body></html>`);
   w.document.close();
   w.onload = () => w.print();
 }

@@ -1,3 +1,4 @@
+import { asset } from './lib/asset';
 import { useState } from 'react';
 import { C } from './lib/theme';
 
@@ -26,9 +27,9 @@ export default function Login({ onLogin }: { onLogin: (username: string, passwor
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: C.login, padding: 32, boxSizing: 'border-box' }}>
       <div style={{ width: '100%', maxWidth: 980, background: C.login, borderRadius: 20, overflow: 'hidden', boxShadow: '0 30px 80px rgba(0,0,0,.5)', display: 'flex', flexWrap: 'wrap', minHeight: 520 }}>
         <form onSubmit={submit} style={{ width: 340, maxWidth: '100%', flexShrink: 0, display: 'flex', flexDirection: 'column', padding: '40px 36px', position: 'relative', overflow: 'hidden', background: 'rgba(27,20,64,0.18)', backdropFilter: 'blur(2px)', boxSizing: 'border-box' }}>
-          <img src="/uploads/pasted-1787412769403-0.png" alt="" style={{ position: 'absolute', bottom: -30, right: -60, height: '105%', opacity: 0.14, pointerEvents: 'none' }} />
+          <img src={asset('/uploads/pasted-1787412769403-0.png')} alt="" style={{ position: 'absolute', bottom: -30, right: -60, height: '105%', opacity: 0.14, pointerEvents: 'none' }} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 56 }}>
-            <img src="/uploads/liderman_sin_fondo.png" alt="Liderman" style={{ height: 30 }} />
+            <img src={asset('/uploads/liderman_sin_fondo.png')} alt="Liderman" style={{ height: 30 }} />
           </div>
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', position: 'relative' }}>
             <div style={{ fontSize: 12, color: C.soft, letterSpacing: 1, marginBottom: 6 }}>APP LIDERMAN</div>

@@ -1,0 +1,36 @@
+name: Web (GitHub Pages)
+
+# Publishes the SOC web and the installable mobile app (demo mode, no server) to GitHub Pages:
+#   https://<owner>.github.io/<repo>/          → SOC
+#   https://<owner>.github.io/<repo>/app.html  → App celular (PWA)
+on:
+  push:
+    branches: [main]
+    paths: ['soc-dashboard/**', '.github/workflows/web-pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: soc-dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: soc-dashboard/package-lock.json
+      - run: npm ci
+      - run: npx vite build --outDir dist-pages
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: soc-dashboard/dist-pages
+          publish_branch: gh-pages

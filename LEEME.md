@@ -11,6 +11,18 @@
 - **SOC → celular:** clientes, unidades, puntos de ronda, catálogo de incidencias, horarios, eventos y colaboradores se descargan al celular y quedan disponibles sin conexión.
 - **Permisos:** solo el Administrador modifica el SOC. Los demás usuarios del SOC ven únicamente los módulos que se les asignaron en Róster Operativo, en modo consulta. Solo el Líder Zonal cierra incidencias. Los agentes ingresan únicamente desde la app celular.
 
+## Acceso de demostración (sin servidor)
+- SOC web: https://talentohumano670-gif.github.io/liderman-app-liderman/
+- App celular: https://talentohumano670-gif.github.io/liderman-app-liderman/app.html, o el APK de *Releases*
+
+| Dónde | Usuario | Contraseña | Perfil |
+|---|---|---|---|
+| SOC web | `hflores` | `Liderman2026` | Administrador |
+| App celular | `lcardenas` | `Liderman2026` | Agente |
+| App celular | `jsalas` | `Liderman2026` | Líder Zonal |
+
+En demostración cada navegador o celular guarda sus propios datos y no se comunican entre sí. Con el servidor publicado, los mismos usuarios demo existen en la base (`SEED_DEMO=true`, `DEMO_PASSWORD`) y el administrador es `ADMIN_USER` / `ADMIN_PASSWORD`. Cambie estas contraseñas antes de operar.
+
 ## Arranque rápido con Docker (servidor propio o nube)
 ```bash
 cp server/.env.example .env      # edite: DB_PASSWORD, JWT_SECRET, ADMIN_PASSWORD
@@ -26,7 +38,7 @@ Usuarios iniciales: el administrador (`ADMIN_USER` / `ADMIN_PASSWORD`). Con `SEE
 ## APK Android
 El flujo `.github/workflows/android-apk.yml` compila el APK en cada push y lo publica en **Releases** del repositorio.
 - Instalación: descargue `App-Liderman.apk` en el celular, ábralo y permita *Instalar apps de origen desconocido*.
-- En el login, el **engranaje** permite poner la URL del servidor (por ejemplo `https://soc.liderman.com.ec`). **Modo demostración** funciona sin servidor.
+- En el login, el **engranaje** permite poner la URL del servidor (por ejemplo `https://soc.liderman.com.ec`). Sin servidor, la app funciona en demostración con los usuarios de la tabla de arriba.
 - El APK está firmado con clave de depuración, sirve para pruebas e instalación directa. Para publicarlo en Google Play hace falta una clave de firma propia y una cuenta de desarrollador.
 - Para compilarlo en una PC: `cd soc-dashboard && npm ci && npm run apk:sync && cd android && ./gradlew assembleDebug` (requiere Android Studio / SDK).
 

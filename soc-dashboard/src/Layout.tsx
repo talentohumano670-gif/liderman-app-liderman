@@ -1,3 +1,4 @@
+import { asset } from './lib/asset';
 import { useEffect, useState } from 'react';
 import { useApp } from './store/AppStore';
 import { menuDefs } from './lib/constants';
@@ -51,7 +52,7 @@ export default function Layout({ onLogout }: { onLogout: () => void }) {
 
       <aside className={`soc-sidebar${navOpen ? ' open' : ''}`} style={{ width: 250, flexShrink: 0, background: C.bg, borderRight: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
         <div onClick={() => setView('monitor')} style={{ padding: '18px 16px', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-          <img src="/uploads/liderman_sin_fondo.png" alt="Liderman" style={{ height: 34 }} />
+          <img src={asset('/uploads/liderman_sin_fondo.png')} alt="Liderman" style={{ height: 34 }} />
           <div style={{ fontSize: 9, letterSpacing: 2, color: C.soft, marginTop: 2 }}>APP LIDERMAN — ECOSISTEMA DE INFORMACIÓN</div>
         </div>
 
@@ -75,7 +76,7 @@ export default function Layout({ onLogout }: { onLogout: () => void }) {
         </nav>
 
         <div style={{ padding: '14px 16px', borderTop: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <img src="/uploads/Flag_of_Ecuador.svg.png" alt="Ecuador" style={{ height: 20, borderRadius: 2, boxShadow: `0 0 0 1px ${C.border}` }} />
+          <img src={asset('/uploads/Flag_of_Ecuador.svg.png')} alt="Ecuador" style={{ height: 20, borderRadius: 2, boxShadow: `0 0 0 1px ${C.border}` }} />
           <span style={{ fontSize: 11, color: C.soft, fontWeight: 600 }}>Liderman Ecuador</span>
         </div>
       </aside>

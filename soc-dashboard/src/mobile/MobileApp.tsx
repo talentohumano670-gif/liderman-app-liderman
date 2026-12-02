@@ -1,3 +1,4 @@
+import { asset } from '../lib/asset';
 import { useEffect, useRef, useState } from 'react';
 import { C } from '../lib/theme';
 import { isLider, useMobile } from './store';
@@ -157,7 +158,7 @@ function InstallHint() {
   const close = () => { setClosed(true); try { localStorage.setItem('m:installHint', 'x'); } catch { /* ignore */ } };
   return (
     <div style={{ position: 'fixed', left: 12, right: 12, bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))', zIndex: 100, background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 10, boxShadow: '0 8px 24px rgba(0,0,0,.5)' }}>
-      <img src="/icons/icon-192.png" alt="" style={{ width: 34, height: 34, borderRadius: 8 }} />
+      <img src={asset('/icons/icon-192.png')} alt="" style={{ width: 34, height: 34, borderRadius: 8 }} />
       <div style={{ flex: 1, fontSize: 11, color: C.text }}>
         <strong>Instalar App Liderman</strong>
         <div style={{ color: C.soft, fontSize: 10.5 }}>{evt ? 'Úsela como app, también sin conexión.' : <>Toque <i className="ri-share-box-line" /> Compartir → "Agregar a pantalla de inicio".</>}</div>

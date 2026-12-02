@@ -1,3 +1,4 @@
+import { asset, absAsset } from '../lib/asset';
 import { useMemo, useState } from 'react';
 import * as XLSX from 'xlsx';
 import { useApp } from '../store/AppStore';
@@ -54,7 +55,7 @@ export default function Biblioteca() {
     const body = rows.map(r => `<tr>${d.columns.map(([, k]) => k === 'foto'
       ? `<td style="padding:4px 8px;border-bottom:1px solid #ddd;"><img src="${esc(r[k])}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;"/></td>`
       : `<td style="padding:6px 8px;border-bottom:1px solid #ddd;font-size:10.5px;">${esc(cellText(r[k]))}</td>`).join('')}</tr>`).join('');
-    w.document.write(`<html><head><title>${esc(d.titulo)}</title></head><body style="font-family:sans-serif;padding:32px;"><img src="${location.origin}/uploads/liderman_sin_fondo.png" style="height:40px;float:right;"/><h2 style="margin:0 0 8px;">${esc(d.titulo)}</h2><div style="font-size:12px;margin-bottom:16px;line-height:1.6;">${metaHtml}</div><table style="width:100%;border-collapse:collapse;"><thead><tr>${head}</tr></thead><tbody>${body || '<tr><td>Sin registros</td></tr>'}</tbody></table><p style="font-size:10px;color:#888;margin-top:24px;">Información confidencial, propiedad de Asevig Liderman Cia. Ltda.</p></body></html>`);
+    w.document.write(`<html><head><title>${esc(d.titulo)}</title></head><body style="font-family:sans-serif;padding:32px;"><img src="${absAsset('/uploads/liderman_sin_fondo.png')}" style="height:40px;float:right;"/><h2 style="margin:0 0 8px;">${esc(d.titulo)}</h2><div style="font-size:12px;margin-bottom:16px;line-height:1.6;">${metaHtml}</div><table style="width:100%;border-collapse:collapse;"><thead><tr>${head}</tr></thead><tbody>${body || '<tr><td>Sin registros</td></tr>'}</tbody></table><p style="font-size:10px;color:#888;margin-top:24px;">Información confidencial, propiedad de Asevig Liderman Cia. Ltda.</p></body></html>`);
     w.document.close();
     w.onload = () => w.print();
   };
@@ -144,7 +145,7 @@ export default function Biblioteca() {
                 <div style={{ color: C.soft }}>Usuario:</div><div><span style={{ background: '#5fc9ec', color: C.bg, padding: '2px 8px', borderRadius: 5, fontWeight: 700, fontSize: 10.5 }}>{USUARIO}</span></div>
               </div>
             </div>
-            <img src="/uploads/liderman_sin_fondo.png" alt="Liderman" style={{ height: 38 }} />
+            <img src={asset('/uploads/liderman_sin_fondo.png')} alt="Liderman" style={{ height: 38 }} />
           </div>
           <div style={{ fontSize: 12, color: C.soft, marginBottom: 12 }}>Cantidad de registros: {rows.length}</div>
 

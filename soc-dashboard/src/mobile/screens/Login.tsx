@@ -1,10 +1,12 @@
+import { asset } from '../../lib/asset';
 import { useState } from 'react';
 import { C } from '../../lib/theme';
 import { useMobile } from '../store';
 import { getApiBase, setApiBase } from '../../shared/api';
+import { demoAccounts, findDemo, serverReachable } from '../../shared/demoAccounts';
 import { Dialog, field, lbl, primaryBtn } from './M1_ui';
 
-/** Login screen (waves + silhouette), plus offline demo mode and server URL setting for the APK. */
+/** Login screen (waves + silhouette), plus server URL setting (demo accounts work when no server is reachable) for the APK. */
 export default function Login() {
   const { login, loginDemo, online } = useMobile();
   const [username, setUsername] = useState('');
@@ -18,9 +20,16 @@ export default function Login() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim() || !password.trim()) { setError('Ingrese usuario y contraseña para continuar.'); return; }
-    if (!online) { setError('Sin conexión. El primer ingreso requiere internet; luego la app funciona sin cobertura.'); return; }
     setBusy(true); setError('');
-    try { await login(username.trim(), password); }
+    try {
+      // Without a reachable server the app runs in demonstration mode with the demo accounts.
+      if (!online || !(await serverReachable(getApiBase()))) {
+        const demo = findDemo(demoAccounts.mobile, username, password);
+        if (demo) { await loginDemo(demo.rol); return; }
+        throw new Error(online ? 'Usuario o contraseña incorrectos.' : 'Sin conexión. El primer ingreso requiere internet; luego la app funciona sin cobertura.');
+      }
+      await login(username.trim(), password);
+    }
     catch (err) { setError((err as Error).message === 'Failed to fetch' ? 'No se pudo conectar con el servidor. Verifique la dirección del servidor.' : (err as Error).message); }
     finally { setBusy(false); }
   };
@@ -46,7 +55,7 @@ export default function Login() {
       <form onSubmit={submit} style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', padding: '32px 26px', paddingTop: 'calc(32px + env(safe-area-inset-top, 0px))', paddingBottom: 'calc(24px + env(safe-area-inset-bottom, 0px))', maxWidth: 480, width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
         <div style={{ marginTop: 20, marginBottom: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
-            <img src="/uploads/liderman_sin_fondo.png" alt="Liderman" style={{ height: 26 }} />
+            <img src={asset('/uploads/liderman_sin_fondo.png')} alt="Liderman" style={{ height: 26 }} />
             <div style={{ fontSize: 9, letterSpacing: 1.5, color: C.text, opacity: 0.85, marginTop: 6 }}>APP LIDERMAN — ECOSISTEMA DE INFORMACIÓN</div>
           </div>
           <i className="ri-settings-3-line" role="button" aria-label="Servidor" onClick={() => { setServer(getApiBase()); setServerOpen(true); }} style={{ fontSize: 20, color: C.text, opacity: 0.8, cursor: 'pointer', padding: 6 }} />
@@ -58,7 +67,7 @@ export default function Login() {
         </div>
 
         <div style={{ background: 'rgba(27,20,64,0.6)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', border: `1px solid ${C.border}`, borderRadius: 16, padding: 20, position: 'relative', overflow: 'hidden' }}>
-          <img src="/uploads/pasted-1787502536697-0.png" alt="" style={{ position: 'absolute', bottom: -20, right: -40, height: '120%', opacity: 0.35, pointerEvents: 'none' }} />
+          <img src={asset('/uploads/pasted-1787502536697-0.png')} alt="" style={{ position: 'absolute', bottom: -20, right: -40, height: '120%', opacity: 0.35, pointerEvents: 'none' }} />
           <label htmlFor="m-user" style={{ fontSize: 11, color: C.soft, position: 'relative' }}>Usuario</label>
           <div style={{ ...box, margin: '6px 0 14px', position: 'relative' }}>
             <i className="ri-user-3-line" style={{ color: C.soft }} />
@@ -74,13 +83,6 @@ export default function Login() {
           {error && <div style={{ marginTop: 10, fontSize: 11, color: C.danger, textAlign: 'center', position: 'relative' }}>{error}</div>}
         </div>
 
-        <div style={{ marginTop: 16, background: 'rgba(29,42,68,0.7)', border: `1px dashed ${C.border}`, borderRadius: 12, padding: 12 }}>
-          <div style={{ fontSize: 10.5, color: C.soft, marginBottom: 8, textAlign: 'center' }}>Modo demostración (sin servidor, datos de ejemplo)</div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" onClick={() => loginDemo('agente')} style={{ flex: 1, padding: 10, borderRadius: 9, border: `1px solid ${C.border}`, background: C.card, color: C.text, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}><i className="ri-shield-user-line" style={{ marginRight: 5 }} />Agente</button>
-            <button type="button" onClick={() => loginDemo('lider')} style={{ flex: 1, padding: 10, borderRadius: 9, border: `1px solid ${C.border}`, background: C.card, color: C.text, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}><i className="ri-user-star-line" style={{ marginRight: 5 }} />Líder Zonal</button>
-          </div>
-        </div>
         <div style={{ fontSize: 9.5, color: C.soft, opacity: 0.7, textAlign: 'center', marginTop: 18 }}>© 2026 Asevig Liderman Cia. Ltda.</div>
       </form>
 
