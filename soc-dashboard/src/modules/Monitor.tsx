@@ -1,7 +1,11 @@
+import { useMemo } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useApp } from '../store/AppStore';
 import { C, tint } from '../lib/theme';
 import { card, input, th } from '../components/ui';
+import { usePeople } from '../store/people';
+import { commandCenter } from './A_metrics';
+import type { MetricsInput } from './A_metrics';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
@@ -38,7 +42,13 @@ export default function Monitor() {
   const f = s.monitorFiltro || { clienteId: '', fechaInicio: '', fechaFin: '', busqueda: '' };
   const setFiltro = (field: string, value: string) => setState(st => ({ monitorFiltro: { ...st.monitorFiltro, [field]: value } }));
 
-  const personalDentro = (s.colaboradores || []).filter((c: Row) => c.estado === 'Activo').length + (s.turnos || []).filter((t: Row) => t.salida === '—').length;
+  const { people } = usePeople();
+  // Live counters from the logs; registered counters honor the cliente / fecha filters below.
+  const k = useMemo(() => commandCenter(s as MetricsInput, {
+    clienteId: f.clienteId, desde: f.fechaInicio, hasta: f.fechaFin,
+    presence: people.map(p => ({ name: p.name, perfil: p.perfil, activo: p.activo })),
+  }), [s, f.clienteId, f.fechaInicio, f.fechaFin, people]);
+  const personalDentro = k.personalDentro;
 
   const activeDef = tabDefs.find(t => t.key === s.monitorTab);
   const busq = String(f.busqueda || '').trim().toLowerCase();
@@ -64,28 +74,30 @@ export default function Monitor() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 16, marginBottom: 22 }}>
         <div style={kpiCard}>
           <div style={kpiTitle}><i className="ri-team-line" style={{ marginRight: 6 }} />Agentes y Supervisores</div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}><span style={{ fontSize: 22, fontWeight: 700 }}>53</span><span style={{ fontSize: 11, color: C.soft }}>Agentes en Turno</span></div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontSize: 22, fontWeight: 700, color: C.primary }}>9</span><span style={{ fontSize: 11, color: C.soft }}>Supervisores Activos</span></div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}><span style={{ fontSize: 22, fontWeight: 700 }}>{k.agentesEnTurno}</span><span style={{ fontSize: 11, color: C.soft }}>Agentes en Turno</span></div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontSize: 22, fontWeight: 700, color: C.primary }}>{k.supervisoresActivos}</span><span style={{ fontSize: 11, color: C.soft }}>Supervisores Activos</span></div>
         </div>
         <div style={kpiCard}>
           <div style={kpiTitle}><i className="ri-alarm-warning-line" style={{ marginRight: 6 }} />Incidencias Registradas</div>
           <div style={{ display: 'flex', gap: 14 }}>
-            {[['3', 'Alta', C.danger], ['9', 'Media', C.warning], ['24', 'Baja', C.success], ['36', 'Total', C.primary]].map(([n, l, c]) => (
+            {([[k.incidencias.alta, 'Alta', C.danger], [k.incidencias.media, 'Media', C.warning], [k.incidencias.baja, 'Baja', C.success], [k.incidencias.total, 'Total', C.primary]] as const).map(([n, l, c]) => (
               <div key={l}><span style={{ color: c, fontWeight: 700, fontSize: 16 }}>{n}</span><div style={{ fontSize: 10, color: C.soft }}>{l}</div></div>
             ))}
           </div>
+          {k.alarmasVigentes > 0 && <div style={{ marginTop: 10, fontSize: 11, color: C.danger, fontWeight: 700 }}><i className="ri-alarm-warning-fill" style={{ marginRight: 4 }} />{k.alarmasVigentes} alarma{k.alarmasVigentes > 1 ? 's' : ''} vigente{k.alarmasVigentes > 1 ? 's' : ''}</div>}
         </div>
         <div style={kpiCard}>
           <div style={kpiTitle}><i className="ri-building-4-line" style={{ marginRight: 6 }} />Personal Dentro de Instalaciones</div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '6px 0' }}>
             <span style={{ fontSize: 42, fontWeight: 800, color: C.success, lineHeight: 1 }}>{personalDentro}</span>
             <span style={{ fontSize: 11.5, color: C.soft, marginTop: 6 }}>personas sin registrar salida</span>
+            <span style={{ fontSize: 10, color: C.soft, marginTop: 4 }}>{k.dentro.visitas} visitas · {k.dentro.empleados} empleados · {k.dentro.vehiculos} vehículos</span>
           </div>
         </div>
         <div style={kpiCard}>
           <div style={kpiTitle}><i className="ri-book-read-line" style={{ marginRight: 6 }} />Bitácora Digital</div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, textAlign: 'center' }}>
-            {[['48', 'Total', C.success], ['22', 'Visitantes', C.warning], ['14', 'Contratistas', C.danger], ['12', 'Transportistas', C.primary]].map(([n, l, c]) => (
+            {([[k.bitacora.total, 'Total', C.success], [k.bitacora.visitantes, 'Visitantes', C.warning], [k.bitacora.empleados, 'Empleados', C.danger], [k.bitacora.transportistas, 'Transportistas', C.primary]] as const).map(([n, l, c]) => (
               <div key={l}><div style={{ color: c, fontWeight: 700 }}>{n}</div><div style={{ fontSize: 10, color: C.soft }}>{l}</div></div>
             ))}
           </div>
