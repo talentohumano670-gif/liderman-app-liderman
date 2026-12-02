@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useApp, nextId } from '../store/AppStore';
 import { C, tint } from '../lib/theme';
+import { api } from '../shared/api';
 import type { Cliente, Unidad } from './B_shared';
 
 const VALIDITY_MS = 20 * 60 * 1000;
@@ -21,11 +22,28 @@ export default function Puntos() {
   const cliente = clientes.find(c => c.id === Number(state.puntoClienteSel));
   const unidades: Unidad[] = cliente?.unidades || [];
 
-  const generate = (generadoPor: 'Administrador' | 'Liderbot') => {
+  const [genError, setGenError] = useState('');
+  // Server mode: codes are issued and validated by the server (20 minutes, single use).
+  const generate = async (generadoPor: 'Administrador' | 'Liderbot') => {
     const unidad = unidades.find(u => u.id === Number(state.puntoUnidadSel));
     if (!cliente || !unidad) return;
-    const t = Date.now();
-    const entry: TransferCode = { id: nextId(codes), clienteNombre: cliente.nombre, unidadNombre: unidad.nominativo, codigo: 'TR-' + Math.random().toString(36).slice(2, 7).toUpperCase(), generadoPor, creadoEn: t, expiraEn: t + VALIDITY_MS };
+    setGenError('');
+    let codigo = 'TR-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+    let t = Date.now();
+    let expira = t + VALIDITY_MS;
+    if (state.serverMode) {
+      try {
+        const r = await api<{ code: string; created_at: string; expires_at: string }>('/transfer-codes', { body: { clienteId: cliente.id, unidadId: unidad.id, generadoPor } });
+        codigo = r.code;
+        // Align the countdown with the server clock.
+        const skew = Date.now() - Date.parse(r.created_at);
+        t = Date.parse(r.created_at) + skew; expira = Date.parse(r.expires_at) + skew;
+      } catch (e) {
+        setGenError((e as Error).message);
+        return;
+      }
+    }
+    const entry: TransferCode = { id: nextId(codes), clienteNombre: cliente.nombre, unidadNombre: unidad.nominativo, codigo, generadoPor, creadoEn: t, expiraEn: expira };
     setState(s => ({ transferCodes: [entry, ...(s.transferCodes || [])] }));
   };
 
@@ -53,6 +71,7 @@ export default function Puntos() {
           <button onClick={() => generate('Administrador')} style={{ padding: '9px 14px', border: 'none', borderRadius: 8, background: C.primary, color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}><i className="ri-shield-user-line" style={{ marginRight: 5 }} />Generar (Admin)</button>
           <button onClick={() => generate('Liderbot')} style={{ padding: '9px 14px', border: 'none', borderRadius: 8, background: C.success, color: '#04231a', fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}><i className="ri-robot-2-fill" style={{ marginRight: 5 }} />Generar (Liderbot)</button>
         </div>
+        {genError && <div role="alert" style={{ marginTop: 8, fontSize: 11.5, color: C.danger }}>{genError}</div>}
       </div>
 
       <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: 16, overflowX: 'auto' }}>

@@ -1,0 +1,7 @@
+{
+  "appId": "ec.com.liderman.app",
+  "appName": "App Liderman",
+  "webDir": "dist-mobile",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

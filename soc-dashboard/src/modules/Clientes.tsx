@@ -3,7 +3,9 @@ import { useApp, nextId } from '../store/AppStore';
 import { useQr } from '../components/QrModal';
 import { Modal, btnPrimary, label } from '../components/ui';
 import { avatarUrl } from '../lib/avatar';
-import { people, zonaCatalog } from '../lib/constants';
+import { zonaCatalog } from '../lib/constants';
+import type { Person } from '../lib/constants';
+import { usePeople } from '../store/people';
 import { fileToDataUrl } from '../lib/files';
 import { C, tint } from '../lib/theme';
 import { ClienteLogo, fieldInput, mapUnidad, nextPuntoId, puntoQr, rondaQr, zonalQr } from './B_shared';
@@ -18,6 +20,7 @@ const btnSave = { padding: '8px 16px', border: 'none', borderRadius: 8, backgrou
 /** Socios Estratégicos: client grid → client detail with unidades, puntos de ronda and QR codes. */
 export default function Clientes() {
   const { state, setState } = useApp();
+  const { people } = usePeople();
   const openQr = useQr();
   const clientes: Cliente[] = state.clientes || [];
   const search: string = state.clienteSearch || '';
@@ -107,7 +110,7 @@ export default function Clientes() {
 
           <div style={{ fontSize: 11, color: C.soft, marginBottom: 10 }}>Unidades — toca una para ver sus agentes asignados</div>
           {active.unidades.map((u: Unidad) => {
-            const agentes = (u.agentesIds || []).map((id: number) => people.find(p => p.id === id)).filter(Boolean) as typeof people;
+            const agentes = (u.agentesIds || []).map((id: number) => people.find(p => p.id === id)).filter(Boolean) as Person[];
             const pf = { ...emptyPunto, ...puntoForms[u.id] };
             return (
               <div key={u.id} onClick={() => setAgentesView({ clienteId: active.id, unidadId: u.id })} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: 14, marginBottom: 10, cursor: 'pointer' }}>
@@ -219,8 +222,9 @@ export default function Clientes() {
 function UnidadAgentesModal({ clientes, clienteId, unidadId, onClose }: { clientes: Cliente[]; clienteId: number; unidadId: number; onClose: () => void }) {
   const c = clientes.find(x => x.id === clienteId);
   const u = c?.unidades.find((x: Unidad) => x.id === unidadId);
+  const { people } = usePeople();
   if (!c || !u) return null;
-  const agentes = (u.agentesIds || []).map((id: number) => people.find(p => p.id === id)).filter(Boolean) as typeof people;
+  const agentes = (u.agentesIds || []).map((id: number) => people.find(p => p.id === id)).filter(Boolean) as Person[];
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(5,8,16,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 16 }}>
       <div onClick={e => e.stopPropagation()} style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 12, padding: 24, width: 480, maxWidth: '100%', maxHeight: '80vh', overflowY: 'auto', boxSizing: 'border-box' }}>

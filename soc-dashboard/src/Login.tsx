@@ -2,17 +2,22 @@ import { useState } from 'react';
 import { C } from './lib/theme';
 
 /** Login screen ported from Login.dc.html: form panel with silhouette + animated waves. */
-export default function Login({ onLogin }: { onLogin: (username: string, remember: boolean) => void }) {
+export default function Login({ onLogin }: { onLogin: (username: string, password: string, remember: boolean) => Promise<string | null> }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [showError, setShowError] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim() || !password.trim()) { setShowError(true); return; }
-    onLogin(username.trim(), remember);
+    setBusy(true); setError('');
+    const err = await onLogin(username.trim(), password, remember);
+    setBusy(false);
+    if (err) setError(err);
   };
   const field = { display: 'flex', alignItems: 'center', gap: 8, background: C.loginInput, border: `1px solid ${C.border}`, borderRadius: 10, padding: '10px 12px' } as const;
   const inp = { border: 'none', background: 'transparent', outline: 'none', color: C.text, fontSize: 13, flex: 1 } as const;
@@ -32,13 +37,13 @@ export default function Login({ onLogin }: { onLogin: (username: string, remembe
             <label htmlFor="login-user" style={{ fontSize: 11, color: C.soft }}>Usuario</label>
             <div style={{ ...field, margin: '6px 0 16px' }}>
               <i className="ri-user-3-line" style={{ color: C.soft }} />
-              <input id="login-user" autoComplete="username" value={username} onChange={e => { setUsername(e.target.value); setShowError(false); }} placeholder="usuario.liderman" style={inp} />
+              <input id="login-user" autoComplete="username" value={username} onChange={e => { setUsername(e.target.value); setShowError(false); setError(''); }} placeholder="usuario.liderman" style={inp} />
             </div>
 
             <label htmlFor="login-pass" style={{ fontSize: 11, color: C.soft }}>Contraseña</label>
             <div style={{ ...field, margin: '6px 0 8px' }}>
               <i className="ri-lock-2-line" style={{ color: C.soft }} />
-              <input id="login-pass" autoComplete="current-password" type={showPassword ? 'text' : 'password'} value={password} onChange={e => { setPassword(e.target.value); setShowError(false); }} placeholder="••••••••" style={inp} />
+              <input id="login-pass" autoComplete="current-password" type={showPassword ? 'text' : 'password'} value={password} onChange={e => { setPassword(e.target.value); setShowError(false); setError(''); }} placeholder="••••••••" style={inp} />
               <i className={showPassword ? 'ri-eye-off-line' : 'ri-eye-line'} onClick={() => setShowPassword(v => !v)} style={{ color: C.soft, cursor: 'pointer' }} aria-label="Mostrar contraseña" />
             </div>
 
@@ -49,8 +54,9 @@ export default function Login({ onLogin }: { onLogin: (username: string, remembe
               <a href="#" onClick={e => e.preventDefault()} style={{ fontSize: 11 }}>¿Olvidó su contraseña?</a>
             </div>
 
-            <button type="submit" style={{ width: '100%', padding: 12, border: 'none', borderRadius: 10, background: C.primary, color: '#fff', fontSize: 13.5, fontWeight: 700, cursor: 'pointer' }}>Ingresar</button>
+            <button type="submit" disabled={busy} style={{ opacity: busy ? 0.7 : 1,  width: '100%', padding: 12, border: 'none', borderRadius: 10, background: C.primary, color: '#fff', fontSize: 13.5, fontWeight: 700, cursor: 'pointer' }}>{busy ? 'Ingresando…' : 'Ingresar'}</button>
             {showError && <div style={{ marginTop: 12, fontSize: 11.5, color: C.danger, textAlign: 'center' }}>Ingrese usuario y contraseña para continuar.</div>}
+            {error && <div role="alert" style={{ marginTop: 12, fontSize: 11.5, color: C.danger, textAlign: 'center' }}>{error}</div>}
           </div>
           <div style={{ fontSize: 10, color: C.soft, textAlign: 'center', position: 'relative' }}>© 2026 Asevig Liderman Cia. Ltda.</div>
         </form>

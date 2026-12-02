@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { useApp } from '../store/AppStore';
-import { people, trails } from '../lib/constants';
+import { usePeople } from '../store/people';
 import { initialsOf } from '../lib/avatar';
 import { C } from '../lib/theme';
 import { card, input } from '../components/ui';
@@ -18,6 +18,7 @@ const mapBackground = (mode: string) => mode === 'satelite'
 /** Radar Operativo: live GPS tracking of supervisors/agents with trail of the selected person. */
 export default function Tracking() {
   const { state: s, setState } = useApp();
+  const { people, trails } = usePeople();
   const role: string = s.trackingRole || 'supervisores';
   const search: string = s.trackingSearch || '';
   const mapMode: string = s.mapMode || 'mapa';

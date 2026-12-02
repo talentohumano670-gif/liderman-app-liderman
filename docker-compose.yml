@@ -1,0 +1,21 @@
+# Arranque local o en un servidor propio:  cp server/.env.example .env  (edite valores)  &&  docker compose up -d
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: liderman
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en .env}
+      POSTGRES_DB: liderman
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U liderman"], interval: 5s, retries: 10 }
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://liderman:${DB_PASSWORD}@db:5432/liderman
+    ports: ["8080:8080"]
+volumes:
+  dbdata:

@@ -1,5 +1,5 @@
 import { useApp } from '../store/AppStore';
-import { people } from '../lib/constants';
+import { usePeople } from '../store/people';
 import { C, tint } from '../lib/theme';
 import type { Cliente, Unidad } from './B_shared';
 
@@ -9,6 +9,7 @@ const statCard = { background: C.card, border: `1px solid ${C.border}`, borderRa
 /** Ecosistema Móvil: phones registered by IMEI on each unidad, who is using them and where. */
 export default function Dispositivos() {
   const { state } = useApp();
+  const { people } = usePeople();
   const clientes: Cliente[] = state.clientes || [];
 
   const rows = clientes.flatMap(c => (c.unidades || []).filter((u: Unidad) => u.imei).map((u: Unidad) => {

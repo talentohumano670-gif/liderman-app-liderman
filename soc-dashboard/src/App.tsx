@@ -1,20 +1,68 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Login from './Login';
 import Layout from './Layout';
+import { useApp } from './store/AppStore';
+import { api, login as apiLogin, setToken, setUnauthorizedHandler } from './shared/api';
+import type { SessionUser } from './shared/api';
 
 const SESSION_KEY = 'app-liderman-soc:session';
-const readSession = () => { try { return sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY); } catch { return null; } };
+interface Saved { token?: string; username: string; demo?: boolean }
+const store = (remember: boolean) => (remember ? localStorage : sessionStorage);
+const readSaved = (): Saved | null => {
+  try { const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY); return raw ? JSON.parse(raw) : null; } catch { return null; }
+};
+const clearSaved = () => { try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } };
 
-/** Demo auth gate: any non-empty user/password enters the SOC (as in the prototype). */
+/** Is the API server reachable? Without it the SOC runs in demo mode with local data. */
+async function serverAvailable() {
+  try { await api('/health'); return true; } catch { return false; }
+}
+
 export default function App() {
-  const [user, setUser] = useState<string | null>(readSession);
-  const login = (username: string, remember: boolean) => {
-    try { (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, username); } catch { /* ignore */ }
-    setUser(username);
+  const { connect, disconnect } = useApp();
+  const [saved, setSaved] = useState<Saved | null>(readSaved);
+  const [ready, setReady] = useState(false);
+
+  const logout = () => { clearSaved(); setToken(null); disconnect(); setSaved(null); };
+
+  useEffect(() => {
+    setUnauthorizedHandler(logout);
+    (async () => {
+      const s = readSaved();
+      if (s?.token) {
+        setToken(s.token);
+        try { const { user } = await api<{ user: SessionUser }>('/auth/me'); await connect(user); }
+        catch { logout(); }
+      }
+      setReady(true);
+    })();
+    return () => setUnauthorizedHandler(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** Returns an error message, or null on success. */
+  const login = async (username: string, password: string, remember: boolean): Promise<string | null> => {
+    if (await serverAvailable()) {
+      try {
+        const r = await apiLogin(username, password);
+        if (r.user.tipo === 'liderman' && r.user.perfil === 'Agente') return 'Los agentes ingresan desde la app celular.';
+        setToken(r.token);
+        await connect(r.user);
+        const s = { token: r.token, username: r.user.username };
+        try { store(remember).setItem(SESSION_KEY, JSON.stringify(s)); } catch { /* ignore */ }
+        setSaved(s);
+        return null;
+      } catch (e) {
+        return (e as Error).message;
+      }
+    }
+    // No server: demo mode with the design's data.
+    const s = { username, demo: true };
+    try { store(remember).setItem(SESSION_KEY, JSON.stringify(s)); } catch { /* ignore */ }
+    setSaved(s);
+    return null;
   };
-  const logout = () => {
-    try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
-    setUser(null);
-  };
-  return user ? <Layout onLogout={logout} /> : <Login onLogin={login} />;
+
+  if (!ready) return null;
+  return saved ? <Layout onLogout={logout} /> : <Login onLogin={login} />;
 }

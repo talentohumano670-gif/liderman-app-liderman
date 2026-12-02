@@ -14,7 +14,9 @@ import { liderbotRoutes } from './liderbot.ts';
 export async function buildApp() {
   const app = Fastify({ logger: { level: process.env.LOG_LEVEL || 'info' }, bodyLimit: 5 * 1024 * 1024, trustProxy: true });
   await app.register(rateLimit, { global: false });
-  if (config.corsOrigin) await app.register(cors, { origin: config.corsOrigin.split(',') });
+  // The Android app (Capacitor WebView) runs on https://localhost; browsers use the same origin.
+  const origins = ['https://localhost', 'capacitor://localhost', ...config.corsOrigin.split(',').map(s => s.trim()).filter(Boolean)];
+  await app.register(cors, { origin: origins });
   await app.register(jwt, { secret: config.jwtSecret });
   await app.register(authRoutes);
   await app.register(apiRoutes);
@@ -45,4 +47,7 @@ async function main() {
   await app.listen({ port: config.port, host: config.host });
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+import { fileURLToPath } from 'node:url';
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  main().catch(err => { console.error(err); process.exit(1); });
+}

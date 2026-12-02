@@ -134,7 +134,7 @@ export async function apiRoutes(app: FastifyInstance) {
       },
       asistenciaActiva: asistencia.find(a => a.estado === 'Activo' && (a.nombre === u.nombres || u.nombres.includes(a.nombre))) || null,
       consignas: (val('consignasLog') as Json[]).filter(atUnit),
-      rondas: (val('rondas') as Json[]).filter(r => r.agente === u.nombres),
+      rondas: (val('rondas') as Json[]).filter(r => r.agente === u.nombres || zonalUnidades.has(r.unidad)),
       incidencias: (val('incidenciasMovil') as Json[]).filter(i => i.agente === u.nombres || zonalUnidades.has(i.unidad)),
       zonal,
       numeroAdmin: (st.liderbot?.value as Json)?.numeroAdmin || '',
