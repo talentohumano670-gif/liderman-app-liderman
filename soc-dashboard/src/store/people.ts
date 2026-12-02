@@ -3,31 +3,48 @@ import { useApp } from './AppStore';
 import { people as demoPeople, trails as demoTrails } from '../lib/constants';
 import type { Person } from '../lib/constants';
 
-interface LiveRow { id: number; nombres: string; perfil: string; foto?: string; trail: { lat: number; lng: number; at: string }[] }
+export interface GeoPoint { lat: number; lng: number; at?: string }
+export interface FieldPerson extends Person {
+  perfil: string;
+  foto?: string;
+  /** App session state: active from login until logout in the mobile app. */
+  activo: boolean;
+  desde?: string;
+  lastSeen?: string;
+}
+
+interface LiveRow { id: number; nombres: string; perfil: string; foto?: string; activo: boolean | null; desde?: string; last_seen?: string; trail: GeoPoint[] }
+
+/** Demo: the design's map-percentage trails placed over Guayaquil (Kennedy / Urdesa area). */
+const demoGeo = (pts: [number, number][]): GeoPoint[] => pts.map(([top, left], i) => ({ lat: -2.155 - top * 0.00035, lng: -79.915 + left * 0.00045, at: new Date(Date.now() - (pts.length - 1 - i) * 12 * 60000).toISOString() }));
 
 /**
  * Field staff for Radar Operativo / Socios Estratégicos / Ecosistema Móvil.
- * Connected to the server: built from Róster Operativo users + live GPS (state.gpsLive).
+ * Connected to the server: Róster Operativo users + app session (presence) + GPS trail of the last 24 h.
  * Without a server (demo): the design's fixed people and trails.
  */
-export function usePeople(): { people: Person[]; trails: Record<number, [number, number][]> } {
+export function usePeople(): { people: FieldPerson[]; geo: Record<number, GeoPoint[]> } {
   const { state } = useApp();
   return useMemo(() => {
     const live: LiveRow[] | undefined = state.gpsLive;
-    if (!state.serverMode || !live) return { people: demoPeople, trails: demoTrails };
+    if (!state.serverMode || !live) {
+      return {
+        people: demoPeople.map(p => ({ ...p, perfil: p.role === 'agentes' ? 'Agente' : 'Supervisor', activo: p.status !== 'offline' })),
+        geo: Object.fromEntries(Object.entries(demoTrails).map(([id, t]) => [Number(id), demoGeo(t)])),
+      };
+    }
     const now = Date.now();
-    const pts = live.flatMap(r => r.trail);
-    const lats = pts.map(p => p.lat), lngs = pts.map(p => p.lng);
-    const [minLat, maxLat, minLng, maxLng] = [Math.min(...lats), Math.max(...lats), Math.min(...lngs), Math.max(...lngs)];
-    const spanLat = Math.max(maxLat - minLat, 0.002), spanLng = Math.max(maxLng - minLng, 0.002);
-    // Project lat/lng into the map box as [top%, left%] with a 10% margin.
-    const proj = (p: { lat: number; lng: number }): [number, number] => [10 + 80 * (maxLat - p.lat) / spanLat, 10 + 80 * (p.lng - minLng) / spanLng];
-    const people: Person[] = live.map(r => {
-      const last = r.trail.at(-1);
-      const age = last ? now - Date.parse(last.at) : Infinity;
-      return { id: r.id, name: r.nombres, role: r.perfil === 'Agente' ? 'agentes' : 'supervisores', status: age < 5 * 60000 ? 'online' : age < 30 * 60000 ? 'idle' : 'offline' };
+    const people: FieldPerson[] = live.map(r => {
+      const last = r.trail.at(-1)?.at || r.last_seen;
+      const age = last ? now - Date.parse(last) : Infinity;
+      const activo = !!r.activo;
+      return {
+        id: r.id, name: r.nombres, perfil: r.perfil, foto: r.foto || undefined,
+        role: r.perfil === 'Agente' ? 'agentes' : 'supervisores',
+        activo, desde: r.desde, lastSeen: last,
+        status: !activo ? 'offline' : age < 10 * 60000 ? 'online' : 'idle',
+      };
     });
-    const trails = Object.fromEntries(live.filter(r => r.trail.length).map(r => [r.id, r.trail.map(proj)]));
-    return { people, trails };
+    return { people, geo: Object.fromEntries(live.filter(r => r.trail.length).map(r => [r.id, r.trail])) };
   }, [state.serverMode, state.gpsLive]);
 }

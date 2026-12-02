@@ -2,7 +2,7 @@
    offline records are queued in IndexedDB by the app and synced when coverage returns. */
 const CACHE = 'liderman-shell-v3';
 // Paths are relative to this file, so the app also works under a sub-path (GitHub Pages).
-const SHELL = ['app.html', 'manifest.webmanifest', 'icons/icon-192.png', 'uploads/app-liderman-logo.png', 'uploads/pasted-1787502536697-0.png'];
+const SHELL = ['app.html', 'manifest.webmanifest', 'icons/icon-192.png', 'uploads/liderman_sin_fondo.png', 'uploads/pasted-1787502536697-0.png'];
 const APP = new URL('app.html', self.location).href;
 
 self.addEventListener('install', e => {

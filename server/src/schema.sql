@@ -70,3 +70,11 @@ CREATE TABLE IF NOT EXISTS audit_log (
   accion  TEXT NOT NULL,
   detalle JSONB NOT NULL DEFAULT '{}'
 );
+
+-- Sesión de la app celular: activo al iniciar sesión, inactivo al cerrarla (Radar Operativo).
+CREATE TABLE IF NOT EXISTS presencia (
+  usuario_id INT PRIMARY KEY REFERENCES usuarios(id),
+  activo     BOOLEAN NOT NULL,
+  desde      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_seen  TIMESTAMPTZ NOT NULL DEFAULT now()
+);

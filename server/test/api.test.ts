@@ -143,3 +143,13 @@ test('Liderbot schedules handle overnight windows', () => {
   assert.equal(inSchedule(s, new Date('2026-12-02T03:00:00Z')), true);  // Tue 22:00 Guayaquil
   assert.equal(inSchedule(s, new Date('2026-12-02T17:00:00Z')), false); // Wed 12:00 Guayaquil
 });
+
+test('app session open/close sets the radar status', async () => {
+  await call('POST', '/api/presence', tokens.jsalas, { estado: 'activo' });
+  let row = (await call('GET', '/api/gps/live', tokens.admin)).body.find((r: { nombres: string }) => r.nombres.startsWith('Salas'));
+  assert.equal(row.activo, true);
+  await call('POST', '/api/presence', tokens.jsalas, { estado: 'inactivo' });
+  row = (await call('GET', '/api/gps/live', tokens.admin)).body.find((r: { nombres: string }) => r.nombres.startsWith('Salas'));
+  assert.equal(row.activo, false);
+  assert.equal((await call('POST', '/api/presence', tokens.jsalas, { estado: 'x' })).status, 400);
+});

@@ -143,6 +143,19 @@ export async function apiRoutes(app: FastifyInstance) {
     };
   });
 
+  // ---------- Presence (app session open / closed) ----------
+  app.post('/api/presence', { preHandler: authenticate }, async (req, reply) => {
+    const estado = (req.body as Json)?.estado;
+    if (estado !== 'activo' && estado !== 'inactivo') return reply.code(400).send({ error: 'estado inválido' });
+    const activo = estado === 'activo';
+    await pool.query(`INSERT INTO presencia (usuario_id, activo, desde, last_seen) VALUES ($1, $2, now(), now())
+      ON CONFLICT (usuario_id) DO UPDATE SET activo = $2, last_seen = now(),
+        desde = CASE WHEN presencia.activo = $2 THEN presencia.desde ELSE now() END`, [req.user.id, activo]);
+    await audit(req.user.username, activo ? 'app_sesion_abierta' : 'app_sesion_cerrada');
+    publish({ type: 'gps', usuarioId: req.user.id, lat: 0, lng: 0, at: new Date().toISOString() });
+    return { ok: true };
+  });
+
   // ---------- GPS ----------
   app.post('/api/gps', { preHandler: authenticate }, async (req, reply) => {
     const parsed = z.object({ points: z.array(z.object({ uuid: z.string().uuid(), lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), accuracy: z.number().optional(), at: z.string().datetime({ offset: true }) })).max(500) }).safeParse(req.body);
@@ -151,6 +164,7 @@ export async function apiRoutes(app: FastifyInstance) {
       await pool.query('INSERT INTO gps_posiciones (client_uuid, usuario_id, lat, lng, accuracy, recorded_at) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING',
         [p.uuid, req.user.id, p.lat, p.lng, p.accuracy ?? null, p.at]);
     }
+    await pool.query(`UPDATE presencia SET last_seen = now() WHERE usuario_id = $1`, [req.user.id]);
     const last = parsed.data.points.at(-1);
     if (last) publish({ type: 'gps', usuarioId: req.user.id, lat: last.lat, lng: last.lng, at: last.at });
     return { saved: parsed.data.points.length };
@@ -159,10 +173,11 @@ export async function apiRoutes(app: FastifyInstance) {
   /** Last known position + today's trail for every field user (Radar Operativo). */
   app.get('/api/gps/live', { preHandler: authenticate }, async () => {
     const { rows } = await pool.query(`
-      SELECT u.id, u.nombres, u.perfil, u.foto,
+      SELECT u.id, u.nombres, u.perfil, u.foto, p.activo, p.desde, p.last_seen,
         (SELECT json_agg(json_build_object('lat', g.lat, 'lng', g.lng, 'at', g.recorded_at) ORDER BY g.recorded_at)
            FROM gps_posiciones g WHERE g.usuario_id = u.id AND g.recorded_at > now() - interval '24 hours') AS trail
-      FROM usuarios u WHERE u.activo AND u.tipo = 'liderman' AND u.perfil <> 'Administrador' ORDER BY u.nombres`);
+      FROM usuarios u LEFT JOIN presencia p ON p.usuario_id = u.id
+      WHERE u.activo AND u.tipo = 'liderman' AND u.perfil <> 'Administrador' ORDER BY u.nombres`);
     return rows.map(r => ({ ...r, trail: r.trail || [] }));
   });
 

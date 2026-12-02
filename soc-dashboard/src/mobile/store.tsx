@@ -137,6 +137,8 @@ export function MobileProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!session || session.demo) return;
+    // Opening the app with a session marks the user as active in the SOC's Radar Operativo.
+    api('/presence', { body: { estado: 'activo' } }).catch(() => {});
     refresh().then(() => syncNow());
     let timer: number | undefined;
     const unsub = subscribeStream(() => { window.clearTimeout(timer); timer = window.setTimeout(refresh, 800); });
@@ -146,6 +148,10 @@ export function MobileProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     // The queue is kept on purpose: unsynced records are sent after the next login.
     if (session?.demo) await saveQueue([]); // demo records are local only
+    else if (navigator.onLine) {
+      // Closing the session marks the user as inactive in the SOC (best effort, 4 s max).
+      await Promise.race([api('/presence', { body: { estado: 'inactivo' } }).catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
+    }
     setToken(null); setSession(null); setBoot(null);
     await Promise.all([del(K.session), del(K.boot)]);
   }, [session, saveQueue]);
