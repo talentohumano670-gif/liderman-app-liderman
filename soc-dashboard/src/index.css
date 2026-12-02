@@ -1,0 +1,19 @@
+@import 'remixicon/fonts/remixicon.css';
+
+@keyframes pulseDot { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes eqBar { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+@keyframes waveDrift1 { 0% { transform: translate(0,0) scaleY(1); } 50% { transform: translate(-2%,3%) scaleY(1.12); } 100% { transform: translate(0,0) scaleY(1); } }
+@keyframes waveDrift2 { 0% { transform: translate(0,0) scaleY(1); } 50% { transform: translate(3%,-4%) scaleY(1.15); } 100% { transform: translate(0,0) scaleY(1); } }
+@keyframes waveDrift3 { 0% { transform: translate(0,0) scaleY(1); } 50% { transform: translate(-3%,-2%) scaleY(1.1); } 100% { transform: translate(0,0) scaleY(1); } }
+@keyframes glowPulse { 0%, 100% { opacity: .55; } 50% { opacity: .9; } }
+
+html, body, #root { height: 100%; }
+body { margin: 0; background: #0B0F1A; color: #F3F0FF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+a { color: #6A5AE0; text-decoration: none; }
+a:hover { color: #B9B0FF; }
+input, select, textarea, button { font-family: inherit; }
+input::placeholder, textarea::placeholder { color: #6b7690; }
+input[type="date"], input[type="time"] { color-scheme: dark; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #3C2C85; border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
