@@ -1,0 +1,60 @@
+/** Minimal API client shared by the SOC and the mobile app (same-origin `/api`). */
+export class ApiError extends Error {
+  status: number;
+  body?: unknown;
+  constructor(status: number, message: string, body?: unknown) { super(message); this.status = status; this.body = body; }
+}
+
+let token: string | null = null;
+
+/**
+ * Server base URL. Empty = same origin (web/PWA served by the API server). The Android APK stores the
+ * configured server URL (e.g. https://soc.liderman.com.ec) in localStorage under `apiBase`.
+ */
+export const getApiBase = () => { try { return (localStorage.getItem('apiBase') || '').replace(/\/+$/, ''); } catch { return ''; } };
+export const setApiBase = (url: string) => { try { localStorage.setItem('apiBase', url.trim().replace(/\/+$/, '')); } catch { /* ignore */ } };
+let onUnauthorized: (() => void) | null = null;
+
+export const setToken = (t: string | null) => { token = t; };
+export const getToken = () => token;
+export const setUnauthorizedHandler = (fn: (() => void) | null) => { onUnauthorized = fn; };
+
+export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+  const res = await fetch(`${getApiBase()}/api${path}`, {
+    method: opts.method || (opts.body !== undefined ? 'POST' : 'GET'),
+    headers: { ...(opts.body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    signal: opts.signal,
+  });
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!res.ok) {
+    if (res.status === 401 && path !== '/auth/login') onUnauthorized?.();
+    throw new ApiError(res.status, (data && data.error) || `Error ${res.status}`, data);
+  }
+  return data as T;
+}
+
+export interface SessionUser {
+  id: number; username: string; nombres: string; tipo: 'liderman' | 'cliente'; perfil: string;
+  cedula?: string; correo?: string; telefono?: string; foto?: string; permisos: string[]; activo: boolean;
+  fechaCreacion?: string; tipoSangre?: string; fechaNacimiento?: string;
+}
+
+export const login = (username: string, password: string) =>
+  api<{ token: string; user: SessionUser }>('/auth/login', { body: { username, password } });
+
+/** Subscribe to the server's live event stream. Returns an unsubscribe function. Reconnects automatically. */
+export function subscribeStream(onEvent: (e: { type: string; key?: string; [k: string]: unknown }) => void) {
+  let es: EventSource | null = null;
+  let closed = false;
+  let retry: number | undefined;
+  const open = () => {
+    if (closed || !token) return;
+    es = new EventSource(`${getApiBase()}/api/stream?token=${encodeURIComponent(token)}`);
+    es.onmessage = m => { try { onEvent(JSON.parse(m.data)); } catch { /* ignore malformed */ } };
+    es.onerror = () => { es?.close(); retry = window.setTimeout(open, 5000); };
+  };
+  open();
+  return () => { closed = true; es?.close(); window.clearTimeout(retry); };
+}

@@ -1,0 +1,6 @@
+@keyframes waveDriftM1 { 0% { transform: translate(0,0) scaleY(1); } 50% { transform: translate(-2%,3%) scaleY(1.12); } 100% { transform: translate(0,0) scaleY(1); } }
+@keyframes waveDriftM2 { 0% { transform: translate(0,0) scaleY(1); } 50% { transform: translate(3%,-4%) scaleY(1.15); } 100% { transform: translate(0,0) scaleY(1); } }
+html, body, #root { height: 100%; overscroll-behavior: none; }
+body { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; font-size: 13px; }
+input, textarea, select { -webkit-user-select: text; user-select: text; font-size: 16px; } /* 16px avoids iOS zoom on focus */
+::-webkit-scrollbar { width: 0; height: 0; }
