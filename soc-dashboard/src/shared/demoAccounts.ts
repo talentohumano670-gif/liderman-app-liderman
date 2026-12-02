@@ -13,8 +13,9 @@ export const demoAccounts = {
   ],
 };
 
+/** Tolerant of what phone keyboards do: capital first letter, trailing spaces, caps lock. */
 export const findDemo = <T extends { username: string }>(list: T[], username: string, password: string) =>
-  password === DEMO_PASSWORD ? list.find(a => a.username === username.trim().toLowerCase()) : undefined;
+  password.trim().toLowerCase() === DEMO_PASSWORD.toLowerCase() ? list.find(a => a.username === username.trim().toLowerCase()) : undefined;
 
 /** Is the API server reachable? (fast timeout so offline demo logins are not slowed down). */
 export async function serverReachable(base: string): Promise<boolean> {

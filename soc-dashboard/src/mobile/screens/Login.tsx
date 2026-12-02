@@ -28,7 +28,7 @@ export default function Login() {
         if (demo) { await loginDemo(demo.rol); return; }
         throw new Error(online ? 'Usuario o contraseña incorrectos.' : 'Sin conexión. El primer ingreso requiere internet; luego la app funciona sin cobertura.');
       }
-      await login(username.trim(), password);
+      await login(username.trim().toLowerCase(), password.trim());
     }
     catch (err) { setError((err as Error).message === 'Failed to fetch' ? 'No se pudo conectar con el servidor. Verifique la dirección del servidor.' : (err as Error).message); }
     finally { setBusy(false); }
@@ -71,7 +71,7 @@ export default function Login() {
           <label htmlFor="m-user" style={{ fontSize: 11, color: C.soft, position: 'relative' }}>Usuario</label>
           <div style={{ ...box, margin: '6px 0 14px', position: 'relative' }}>
             <i className="ri-user-3-line" style={{ color: C.soft }} />
-            <input id="m-user" autoCapitalize="none" autoCorrect="off" autoComplete="username" value={username} onChange={e => { setUsername(e.target.value); setError(''); }} placeholder="usuario.liderman" style={inp} />
+            <input id="m-user" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" value={username} onChange={e => { setUsername(e.target.value); setError(''); }} placeholder="usuario.liderman" style={inp} />
           </div>
           <label htmlFor="m-pass" style={{ fontSize: 11, color: C.soft, position: 'relative' }}>Contraseña</label>
           <div style={{ ...box, margin: '6px 0 18px', position: 'relative' }}>
