@@ -46,7 +46,7 @@ export const menuDefs: { icon: string; label: string; view: View; color?: string
   { icon: 'ri-line-chart-line', label: 'Visión Estratégica', view: 'dashboard', color: '#6A5AE0' },
   { icon: 'ri-map-pin-user-fill', label: 'Radar Operativo', view: 'tracking', color: '#16c98d' },
   { icon: 'ri-calendar-event-fill', label: 'Feed de Impacto', view: 'eventos', color: '#6A5AE0' },
-  { icon: 'ri-map-2-line', label: 'Zonas y Responsables', view: 'zonas', color: '#16c98d' },
+  { icon: 'ri-map-2-line', label: 'Zonas', view: 'zonas', color: '#16c98d' },
   { icon: 'ri-building-line', label: 'Socios Estratégicos', view: 'clientes' },
   { icon: 'ri-keyboard-fill', label: 'CyberKey', view: 'puntos' },
   { icon: 'ri-group-fill', label: 'Róster Operativo', view: 'usuarios' },

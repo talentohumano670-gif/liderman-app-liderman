@@ -3,7 +3,15 @@ import { useApp } from './AppStore';
 import { usePeople } from './people';
 import { zonaRegions } from '../lib/constants';
 
-export interface Zona { id: number; nombre: string; region: string; responsable: string; telefono?: string; correo?: string }
+export interface Zona {
+  id: number; nombre: string; region: string;
+  /** Supervisor responsible for the zone (user with perfil Supervisor in Róster Operativo). */
+  responsable: string; responsableUsername?: string;
+  /** Responsible's field data. */
+  celular?: string; imei?: string; placa?: string;
+  /** @deprecated kept for zones saved before the celular field */ telefono?: string; correo?: string;
+}
+export interface Supervisor { nombres: string; username?: string; celular?: string }
 export const REGIONES = ['Guayaquil', 'Quito', 'Cuenca', 'Oriente', 'Costa', 'Sierra', 'Otra'];
 
 /** Zonas defined in "Zonas y Responsables" (falls back to the official list when none were saved yet). */
@@ -13,14 +21,16 @@ export function useZonas() {
   return useMemo(() => {
     const saved: Zona[] | undefined = state.zonas;
     const zonas: Zona[] = saved && saved.length ? saved : zonaRegions.flatMap((g, gi) => g.zonas.map((z, i) => ({ id: gi * 100 + i + 1, nombre: z, region: g.label, responsable: '' })));
-    // Who can be a zone responsible: Líder Zonal / Supervisor / Coordinador from Róster Operativo (+ demo supervisors).
-    const names = new Set<string>();
-    if (state.serverMode) for (const u of (state.users || []) as { tipo?: string; perfil?: string; nombres?: string; activo?: boolean }[]) {
-      if (u.tipo !== 'cliente' && u.activo !== false && ['Líder Zonal', 'Supervisor', 'Coordinador'].includes(u.perfil || '') && u.nombres) names.add(u.nombres);
+    // Zone responsible: a user created with the Supervisor profile in Róster Operativo.
+    const sup: Supervisor[] = [];
+    for (const u of (state.users || []) as { tipo?: string; perfil?: string; nombres?: string; username?: string; telefono?: string; telefonoLiderman?: string; activo?: boolean }[]) {
+      if (u.tipo !== 'cliente' && u.activo !== false && u.perfil === 'Supervisor' && u.nombres) sup.push({ nombres: u.nombres, username: u.username, celular: u.telefono || u.telefonoLiderman || '' });
     }
-    else for (const p of people) if (p.role === 'supervisores') names.add(p.name); // demo staff
-    const responsables = [...names].sort((a, b) => a.localeCompare(b, 'es'));
+    // Demo without server: the design's supervisors.
+    if (!state.serverMode) for (const p of people) if (p.role === 'supervisores' && !sup.some(x => x.nombres === p.name || p.name.split(' ').every(w => x.nombres.includes(w)))) sup.push({ nombres: p.name });
+    const supervisores = sup.sort((a, b) => a.nombres.localeCompare(b.nombres, 'es'));
+    const responsables = supervisores.map(x => x.nombres);
     const byName = (n?: string) => zonas.find(z => z.nombre === n);
-    return { zonas, responsables, byName };
+    return { zonas, responsables, supervisores, byName };
   }, [state.zonas, state.users, state.serverMode, people]);
 }

@@ -272,7 +272,7 @@ function ZonaPicker({ zonas, value, onChange, responsable }: { zonas: { nombre: 
       <label style={label}>Responsable de la Zona</label>
       <div style={{ ...fieldInput(), display: 'flex', alignItems: 'center', gap: 8, color: responsable ? C.text : C.soft }}>
         <i className="ri-shield-user-line" style={{ color: C.success }} />
-        {value ? (responsable || 'Esta zona no tiene responsable — asígnelo en Zonas y Responsables') : 'Se asigna automáticamente según la zona'}
+        {value ? (responsable || 'Esta zona no tiene responsable — asígnelo en el módulo Zonas') : 'Se asigna automáticamente según la zona'}
       </div>
     </>
   );
