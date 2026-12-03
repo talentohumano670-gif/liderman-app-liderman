@@ -38,7 +38,7 @@ export const zonaRegions = [
 export const codeColor = (code: string) => ({ F: '#f6b93b', D: '#B9B0FF', N: '#3C2C85', V: '#16c98d' } as Record<string, string>)[code] || '#0B0F1A';
 
 export type View =
-  | 'monitor' | 'dashboard' | 'tracking' | 'eventos' | 'clientes' | 'puntos' | 'usuarios' | 'dispositivos'
+  | 'monitor' | 'dashboard' | 'tracking' | 'eventos' | 'zonas' | 'clientes' | 'puntos' | 'usuarios' | 'dispositivos'
   | 'liderbot' | 'biblioteca' | 'departamentos' | 'horarios' | 'marcaciones' | 'catincidencias' | 'auditoria';
 
 export const menuDefs: { icon: string; label: string; view: View; color?: string }[] = [
@@ -46,6 +46,7 @@ export const menuDefs: { icon: string; label: string; view: View; color?: string
   { icon: 'ri-line-chart-line', label: 'Visión Estratégica', view: 'dashboard', color: '#6A5AE0' },
   { icon: 'ri-map-pin-user-fill', label: 'Radar Operativo', view: 'tracking', color: '#16c98d' },
   { icon: 'ri-calendar-event-fill', label: 'Feed de Impacto', view: 'eventos', color: '#6A5AE0' },
+  { icon: 'ri-map-2-line', label: 'Zonas y Responsables', view: 'zonas', color: '#16c98d' },
   { icon: 'ri-building-line', label: 'Socios Estratégicos', view: 'clientes' },
   { icon: 'ri-keyboard-fill', label: 'CyberKey', view: 'puntos' },
   { icon: 'ri-group-fill', label: 'Róster Operativo', view: 'usuarios' },

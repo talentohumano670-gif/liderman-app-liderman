@@ -153,6 +153,20 @@ export async function importData(d: ReturnType<typeof readWorkbook>, c: pg.PoolC
     const horario = s(col(r, 'Horario'));
     Object.assign(p, { lat: String(col(r, 'Latitud')), lng: String(col(r, 'Longitud')), horario, hora: horario, tipo: s(col(r, 'Tipo')) || 'Obligatorio', veces: Math.max(1, Number(col(r, 'Veces por turno')) || 1) });
   }
+  // Zones (Zonas y Responsables): each unit's zone exists with its Líder Zonal; clients inherit their first unit's zone.
+  const REGION: Record<string, string> = { 1: 'Guayaquil', 2: 'Guayaquil', 3: 'Guayaquil', 4: 'Guayaquil', 5: 'Guayaquil', 17: 'Guayaquil', 7: 'Quito', 8: 'Quito', 9: 'Quito', 13: 'Cuenca', 10: 'Oriente', 11: 'Oriente', 12: 'Oriente', 15: 'Oriente', 16: 'Oriente' };
+  const zonas: Json[] = structuredClone((await getKey('zonas', c))?.value || []);
+  for (const r of d.unidades) {
+    const nombre = s(col(r, 'Zona'));
+    const responsable = leaders.get(s(col(r, 'Líder Zonal')).toLowerCase()) || '';
+    let z = zonas.find(x => key(x.nombre) === key(nombre));
+    if (!z) { z = { id: nextId(zonas), nombre, region: REGION[nombre.replace(/\D/g, '')] || 'Otra', responsable: '', telefono: '', correo: '' }; zonas.push(z); }
+    if (responsable) z.responsable = responsable;
+    const cl = findCliente(col(r, 'Cliente'));
+    if (cl && !cl.zona) { cl.zona = nombre; cl.responsable = z.responsable; }
+  }
+  await putKey('zonas', zonas, undefined, c);
+
   // 3. Agent assignment: each assigned user ends up in exactly one unit.
   for (const r of d.liderman) {
     const u = findUnidad(col(r, 'Cliente asignado'), col(r, 'Unidad asignada'));

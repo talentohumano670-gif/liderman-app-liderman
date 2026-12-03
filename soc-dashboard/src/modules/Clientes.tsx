@@ -3,7 +3,7 @@ import { useApp, nextId } from '../store/AppStore';
 import { useQr } from '../components/QrModal';
 import { Modal, btnPrimary, label } from '../components/ui';
 import { avatarUrl } from '../lib/avatar';
-import { zonaCatalog } from '../lib/constants';
+import { useZonas } from '../store/zonas';
 import type { Person } from '../lib/constants';
 import { usePeople } from '../store/people';
 import { fileToDataUrl } from '../lib/files';
@@ -21,13 +21,15 @@ const btnSave = { padding: '8px 16px', border: 'none', borderRadius: 8, backgrou
 export default function Clientes() {
   const { state, setState } = useApp();
   const { people } = usePeople();
+  const { zonas, byName } = useZonas();
   const openQr = useQr();
   const clientes: Cliente[] = state.clientes || [];
   const search: string = state.clienteSearch || '';
   const puntoForms: Record<number, typeof emptyPunto> = state.puntoForms || {};
 
   const [clienteModal, setClienteModal] = useState(false);
-  const [clienteForm, setClienteForm] = useState({ nombre: '', lat: '', lng: '', logo: '' });
+  const [clienteForm, setClienteForm] = useState({ nombre: '', lat: '', lng: '', logo: '', zona: '' });
+  const [formError, setFormError] = useState('');
   const [unidadModalFor, setUnidadModalFor] = useState<number | null>(null);
   const [unidadForm, setUnidadForm] = useState(emptyUnidad);
   const [agentesView, setAgentesView] = useState<{ clienteId: number; unidadId: number } | null>(null);
@@ -35,19 +37,22 @@ export default function Clientes() {
   const active = clientes.find(c => c.id === state.activeClienteId);
 
   const saveCliente = () => {
-    if (!clienteForm.nombre.trim()) return;
-    const nuevo = { id: nextId(clientes), nombre: clienteForm.nombre.trim(), lat: clienteForm.lat || '—', lng: clienteForm.lng || '—', logo: clienteForm.logo, unidades: [] };
+    if (!clienteForm.nombre.trim()) { setFormError('Escriba el nombre del cliente.'); return; }
+    if (!clienteForm.zona) { setFormError('Seleccione la zona a la que pertenece el cliente.'); return; }
+    const z = byName(clienteForm.zona);
+    const nuevo = { id: nextId(clientes), nombre: clienteForm.nombre.trim(), lat: clienteForm.lat || '—', lng: clienteForm.lng || '—', logo: clienteForm.logo, zona: clienteForm.zona, responsable: z?.responsable || '', unidades: [] };
     setState(s => ({ clientes: [...s.clientes, nuevo], expandedClienteIds: [...(s.expandedClienteIds || []), nuevo.id] }));
-    setClienteModal(false);
+    setClienteModal(false); setFormError('');
   };
 
   const saveUnidad = () => {
-    if (!unidadForm.nominativo.trim() || unidadModalFor == null) return;
+    if (!unidadForm.nominativo.trim() || unidadModalFor == null) { setFormError('Escriba el nominativo de la unidad.'); return; }
+    if (!unidadForm.zona) { setFormError('Seleccione la zona de la unidad.'); return; }
     const allUnidades = clientes.flatMap(c => c.unidades || []);
-    const nueva = { id: nextId(allUnidades), nominativo: unidadForm.nominativo.trim(), lat: unidadForm.lat || '—', lng: unidadForm.lng || '—', zona: unidadForm.zona || '—', responsable: unidadForm.responsable || '—', agentesIds: unidadForm.agentesIds, imei: unidadForm.imei.trim() };
+    const nueva = { id: nextId(allUnidades), nominativo: unidadForm.nominativo.trim(), lat: unidadForm.lat || '—', lng: unidadForm.lng || '—', zona: unidadForm.zona, responsable: byName(unidadForm.zona)?.responsable || '', agentesIds: unidadForm.agentesIds, imei: unidadForm.imei.trim() };
     const cid = unidadModalFor;
     setState(s => ({ clientes: s.clientes.map((c: Cliente) => c.id === cid ? { ...c, unidades: [...c.unidades, nueva] } : c) }));
-    setUnidadModalFor(null);
+    setUnidadModalFor(null); setFormError('');
   };
 
   const setPuntoField = (uid: number, field: keyof typeof emptyPunto, value: string) =>
@@ -75,7 +80,7 @@ export default function Clientes() {
         <>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, gap: 12, flexWrap: 'wrap' }}>
             <h4 style={{ margin: 0, fontSize: 20, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}><i className="ri-building-line" style={{ color: C.primary }} />Clientes y Sedes</h4>
-            <button onClick={() => { setClienteForm({ nombre: '', lat: '', lng: '', logo: '' }); setClienteModal(true); }} style={btnPrimary}><i className="ri-add-line" style={{ marginRight: 4 }} />Crear Cliente</button>
+            <button onClick={() => { setClienteForm({ nombre: '', lat: '', lng: '', logo: '', zona: '' }); setFormError(''); setClienteModal(true); }} style={btnPrimary}><i className="ri-add-line" style={{ marginRight: 4 }} />Crear Cliente</button>
           </div>
           <div style={{ position: 'relative', marginBottom: 16, maxWidth: 320 }}>
             <i className="ri-search-line" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: C.soft, fontSize: 14 }} />
@@ -103,6 +108,7 @@ export default function Clientes() {
               <div>
                 <div style={{ fontSize: 16, fontWeight: 700 }}>{active.nombre}</div>
                 <div style={{ fontSize: 11, color: C.soft }}><i className="ri-map-pin-2-line" style={{ marginRight: 4 }} />{active.lat}, {active.lng}</div>
+                {active.zona && <div style={{ fontSize: 11, color: C.soft }}><i className="ri-map-2-line" style={{ marginRight: 4, color: C.success }} />{active.zona} · Responsable: {byName(active.zona)?.responsable || active.responsable || '—'}</div>}
               </div>
             </div>
             <button onClick={() => openQr(zonalQr(active))} style={{ padding: '6px 10px', border: `1px solid ${C.border}`, borderRadius: 8, background: C.bg, color: C.primary, fontSize: 11, fontWeight: 600, cursor: 'pointer' }}><i className="ri-qr-code-line" style={{ marginRight: 4 }} />QR Zonal</button>
@@ -156,7 +162,7 @@ export default function Clientes() {
               </div>
             );
           })}
-          <button onClick={() => { setUnidadForm(emptyUnidad); setUnidadModalFor(active.id); }} style={{ padding: '7px 12px', border: `1px dashed ${C.primary}`, borderRadius: 8, background: 'transparent', color: C.primary, fontSize: 11.5, fontWeight: 600, cursor: 'pointer' }}><i className="ri-add-line" style={{ marginRight: 4 }} />Agregar Unidad</button>
+          <button onClick={() => { setUnidadForm({ ...emptyUnidad, zona: active.zona || '' }); setFormError(''); setUnidadModalFor(active.id); }} style={{ padding: '7px 12px', border: `1px dashed ${C.primary}`, borderRadius: 8, background: 'transparent', color: C.primary, fontSize: 11.5, fontWeight: 600, cursor: 'pointer' }}><i className="ri-add-line" style={{ marginRight: 4 }} />Agregar Unidad</button>
         </div>
       )}
 
@@ -179,6 +185,8 @@ export default function Clientes() {
             <div style={{ flex: 1 }}><label style={label}>Latitud</label><input value={clienteForm.lat} onChange={e => setClienteForm(f => ({ ...f, lat: e.target.value }))} placeholder="-2.1710" style={fieldInput()} /></div>
             <div style={{ flex: 1 }}><label style={label}>Longitud</label><input value={clienteForm.lng} onChange={e => setClienteForm(f => ({ ...f, lng: e.target.value }))} placeholder="-79.9224" style={fieldInput()} /></div>
           </div>
+          <ZonaPicker zonas={zonas} value={clienteForm.zona} onChange={zona => setClienteForm(f => ({ ...f, zona }))} responsable={byName(clienteForm.zona)?.responsable} />
+          {formError && <div role="alert" style={{ color: C.danger, fontSize: 12, marginTop: 8 }}>{formError}</div>}
         </Modal>
       )}
 
@@ -191,13 +199,7 @@ export default function Clientes() {
             <div style={{ flex: 1 }}><label style={label}>Latitud</label><input value={unidadForm.lat} onChange={e => setUnidadForm(f => ({ ...f, lat: e.target.value }))} style={fieldInput()} /></div>
             <div style={{ flex: 1 }}><label style={label}>Longitud</label><input value={unidadForm.lng} onChange={e => setUnidadForm(f => ({ ...f, lng: e.target.value }))} style={fieldInput()} /></div>
           </div>
-          <label style={label}>Zona</label>
-          <select value={unidadForm.zona} onChange={e => setUnidadForm(f => ({ ...f, zona: e.target.value }))} style={fieldInput()}>
-            <option value="">Seleccionar zona</option>
-            {zonaCatalog.map(z => <option key={z} value={z}>{z}</option>)}
-          </select>
-          <label style={label}>Responsable de Zona</label>
-          <input value={unidadForm.responsable} onChange={e => setUnidadForm(f => ({ ...f, responsable: e.target.value }))} placeholder="Nombre del supervisor" style={fieldInput()} />
+          <ZonaPicker zonas={zonas} value={unidadForm.zona} onChange={zona => setUnidadForm(f => ({ ...f, zona }))} responsable={byName(unidadForm.zona)?.responsable} />
           <label style={label}>IMEI del Celular Asignado</label>
           <input value={unidadForm.imei} onChange={e => setUnidadForm(f => ({ ...f, imei: e.target.value }))} placeholder="359123456789012" inputMode="numeric" style={{ ...fieldInput(), marginBottom: 14 }} />
           <label style={label}>Agentes que prestarán servicio en esta unidad</label>
@@ -212,6 +214,7 @@ export default function Clientes() {
               );
             })}
           </div>
+          {formError && <div role="alert" style={{ color: C.danger, fontSize: 12, marginTop: 8 }}>{formError}</div>}
         </Modal>
       )}
     </div>
@@ -255,3 +258,22 @@ function UnidadAgentesModal({ clientes, clienteId, unidadId, onClose }: { client
   );
 }
 
+
+/** Zone selector (grouped by region) showing the zone's responsible, which the client/unit inherits. */
+function ZonaPicker({ zonas, value, onChange, responsable }: { zonas: { nombre: string; region: string }[]; value: string; onChange: (z: string) => void; responsable?: string }) {
+  const regiones = [...new Set(zonas.map(z => z.region))];
+  return (
+    <>
+      <label style={label}>Zona a la que pertenece</label>
+      <select value={value} onChange={e => onChange(e.target.value)} style={fieldInput()}>
+        <option value="">Seleccionar zona</option>
+        {regiones.map(r => <optgroup key={r} label={r}>{zonas.filter(z => z.region === r).map(z => <option key={z.nombre} value={z.nombre}>{z.nombre}</option>)}</optgroup>)}
+      </select>
+      <label style={label}>Responsable de la Zona</label>
+      <div style={{ ...fieldInput(), display: 'flex', alignItems: 'center', gap: 8, color: responsable ? C.text : C.soft }}>
+        <i className="ri-shield-user-line" style={{ color: C.success }} />
+        {value ? (responsable || 'Esta zona no tiene responsable — asígnelo en Zonas y Responsables') : 'Se asigna automáticamente según la zona'}
+      </div>
+    </>
+  );
+}

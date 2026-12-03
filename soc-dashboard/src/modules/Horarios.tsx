@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useApp } from '../store/AppStore';
 import { C, tint } from '../lib/theme';
-import { codeColor, zonaRegions } from '../lib/constants';
+import { codeColor } from '../lib/constants';
+import { useZonas } from '../store/zonas';
 import { readSheetMatrix } from '../lib/files';
 import { card, input, label } from '../components/ui';
 import { parseHorarioMatrix } from './D_horarioParser';
@@ -17,6 +18,8 @@ export default function Horarios() {
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [zonaInput, setZonaInput] = useState('');
   const [responsable, setResponsable] = useState('');
+  const { zonas: zonasDef, byName } = useZonas();
+  const regiones = [...new Set(zonasDef.map(z => z.region))];
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -120,14 +123,14 @@ export default function Horarios() {
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(5,8,16,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 16 }}>
           <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, padding: 22, width: 340, maxWidth: '100%', boxSizing: 'border-box' }}>
             <h4 style={{ margin: '0 0 14px', fontSize: 15 }}>¿A qué zona pertenece este horario?</h4>
-            <select value={zonaInput} onChange={e => setZonaInput(e.target.value)} style={{ ...input, width: '100%', padding: '9px 10px', fontSize: 12.5, marginBottom: 12 }}>
+            <select value={zonaInput} onChange={e => { setZonaInput(e.target.value); setResponsable(byName(e.target.value)?.responsable || ''); }} style={{ ...input, width: '100%', padding: '9px 10px', fontSize: 12.5, marginBottom: 12 }}>
               <option value="">Seleccionar zona</option>
-              {zonaRegions.map(g => (
-                <optgroup key={g.label} label={g.label}>{g.zonas.map(z => <option key={z} value={z}>{z}</option>)}</optgroup>
+              {regiones.map(r => (
+                <optgroup key={r} label={r}>{zonasDef.filter(z => z.region === r).map(z => <option key={z.nombre} value={z.nombre}>{z.nombre}</option>)}</optgroup>
               ))}
             </select>
             <label style={{ ...label, marginBottom: 0 }}>Responsable de la Zona</label>
-            <input value={responsable} onChange={e => setResponsable(e.target.value)} placeholder="Nombre del responsable" style={{ ...input, width: '100%', margin: '4px 0 14px', padding: '9px 10px', fontSize: 12.5 }} />
+            <input value={responsable} onChange={e => setResponsable(e.target.value)} placeholder="Se completa con el responsable de la zona" style={{ ...input, width: '100%', margin: '4px 0 14px', padding: '9px 10px', fontSize: 12.5 }} />
             {error && <div style={{ color: C.danger, fontSize: 11.5, marginBottom: 12 }}>{error}</div>}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
               <button onClick={closeModal} style={{ padding: '8px 16px', border: `1px solid ${C.border}`, borderRadius: 8, background: 'transparent', color: C.soft, fontSize: 12, cursor: 'pointer' }}>Cancelar</button>

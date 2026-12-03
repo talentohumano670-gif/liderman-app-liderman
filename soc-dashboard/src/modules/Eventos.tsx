@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useApp } from '../store/AppStore';
-import { clienteCatalog, zonaCatalog } from '../lib/constants';
+import { useZonas } from '../store/zonas';
 import { fileToDataUrl } from '../lib/files';
 import { C, tint } from '../lib/theme';
 import { btnPrimary, card, input } from '../components/ui';
@@ -46,6 +46,8 @@ const fmtFecha = (iso: string) => { if (!iso) return '—'; const [y, m, d] = is
 /** Feed de Impacto: published events/notices and the "Crear Evento" dialog. */
 export default function Eventos() {
   const { state: s, setState } = useApp();
+  const zonaCatalog = useZonas().zonas.map(z => z.nombre);
+  const clienteCatalog: string[] = (s.clientes || []).map((c: { nombre: string }) => c.nombre);
   const events: Evento[] = s.events || [];
   const form: EventForm = s.eventForm || emptyForm();
   const [error, setError] = useState('');

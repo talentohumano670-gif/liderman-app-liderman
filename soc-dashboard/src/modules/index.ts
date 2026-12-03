@@ -5,6 +5,7 @@ import Dashboard from './Dashboard';
 import Tracking from './Tracking';
 import Eventos from './Eventos';
 import Clientes from './Clientes';
+import Zonas from './Zonas';
 import Puntos from './Puntos';
 import Usuarios from './Usuarios';
 import Dispositivos from './Dispositivos';
@@ -22,6 +23,7 @@ export const modules: Record<View, ComponentType> = {
   dashboard: Dashboard,
   tracking: Tracking,
   eventos: Eventos,
+  zonas: Zonas,
   clientes: Clientes,
   puntos: Puntos,
   usuarios: Usuarios,

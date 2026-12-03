@@ -10,7 +10,7 @@ import { modules } from './modules';
 /** Module permission names (Róster Operativo) → SOC views. */
 const PERMISO_VIEWS: Record<string, View[]> = {
   'Monitor Operativo': ['monitor'], 'Dashboard Bitácoras': ['dashboard'], 'Ubicación GPS': ['tracking'], 'Eventos y Avisos': ['eventos'],
-  'Clientes y Sedes': ['clientes'], 'Puntos de Control': ['puntos', 'marcaciones'], 'Liderbot': ['liderbot'], 'Reportería': ['biblioteca', 'horarios', 'departamentos'],
+  'Clientes y Sedes': ['clientes', 'zonas'], 'Puntos de Control': ['puntos', 'marcaciones'], 'Liderbot': ['liderbot'], 'Reportería': ['biblioteca', 'horarios', 'departamentos'],
 };
 
 /** SOC shell: sidebar navigation, top bar (title, sync clock, user menu) and the active module. */

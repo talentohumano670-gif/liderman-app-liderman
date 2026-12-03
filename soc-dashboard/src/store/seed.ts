@@ -108,12 +108,30 @@ export const initialState: Record<string, any> = {
   unidadAgentesView: { nominativo: '', zona: '', clienteNombre: '', agentes: [], noAgentes: true },
   clienteForm: { nombre: '', lat: '', lng: '' },
   unidadForm: { clienteId: null, nominativo: '', lat: '', lng: '', zona: '', responsable: '', agentesIds: [], imei: '' },
+  // Zonas operativas con su Líder Zonal responsable (módulo Zonas y Responsables).
+  zonas: [
+    { id: 1, nombre: 'Zona 1', region: 'Guayaquil', responsable: 'Jorge Salas', telefono: '', correo: '' },
+    { id: 2, nombre: 'Zona 2', region: 'Guayaquil', responsable: '', telefono: '', correo: '' },
+    { id: 3, nombre: 'Zona 3', region: 'Guayaquil', responsable: 'Ana Bravo', telefono: '', correo: '' },
+    { id: 4, nombre: 'Zona 4', region: 'Guayaquil', responsable: '', telefono: '', correo: '' },
+    { id: 5, nombre: 'Zona 5', region: 'Guayaquil', responsable: '', telefono: '', correo: '' },
+    { id: 6, nombre: 'Zona 17', region: 'Guayaquil', responsable: '', telefono: '', correo: '' },
+    { id: 7, nombre: 'Zona 7', region: 'Quito', responsable: '', telefono: '', correo: '' },
+    { id: 8, nombre: 'Zona 8', region: 'Quito', responsable: '', telefono: '', correo: '' },
+    { id: 9, nombre: 'Zona 9', region: 'Quito', responsable: '', telefono: '', correo: '' },
+    { id: 10, nombre: 'Zona 13', region: 'Cuenca', responsable: '', telefono: '', correo: '' },
+    { id: 11, nombre: 'Zona 10', region: 'Oriente', responsable: '', telefono: '', correo: '' },
+    { id: 12, nombre: 'Zona 11', region: 'Oriente', responsable: '', telefono: '', correo: '' },
+    { id: 13, nombre: 'Zona 12', region: 'Oriente', responsable: '', telefono: '', correo: '' },
+    { id: 14, nombre: 'Zona 15', region: 'Oriente', responsable: '', telefono: '', correo: '' },
+    { id: 15, nombre: 'Zona 16', region: 'Oriente', responsable: '', telefono: '', correo: '' }
+  ],
   clientes: [
-    { id: 1, nombre: 'Cisco Systems Ecuador', lat: '-2.1710', lng: '-79.9224', unidades: [
-      { id: 1, nominativo: 'Data Center Principal', lat: '-2.1712', lng: '-79.9220', zona: 'Zona Norte', responsable: 'Ana Bravo', agentesIds: [1, 4], imei: '359123456789012' }
+    { id: 1, nombre: 'Cisco Systems Ecuador', lat: '-2.1710', lng: '-79.9224', zona: 'Zona 3', responsable: 'Ana Bravo', unidades: [
+      { id: 1, nominativo: 'Data Center Principal', lat: '-2.1712', lng: '-79.9220', zona: 'Zona 3', responsable: 'Ana Bravo', agentesIds: [1, 4], imei: '359123456789012' }
     ] },
-    { id: 2, nombre: 'Climas del Guayas', lat: '-2.1489', lng: '-79.9020', unidades: [
-      { id: 2, nominativo: 'Azotea / Chiller', zona: 'Zona Sur', lat: '-2.1490', lng: '-79.9018', responsable: 'Jorge Salas', agentesIds: [5], imei: '359987654321098' }
+    { id: 2, nombre: 'Climas del Guayas', lat: '-2.1489', lng: '-79.9020', zona: 'Zona 1', responsable: 'Jorge Salas', unidades: [
+      { id: 2, nominativo: 'Azotea / Chiller', zona: 'Zona 1', lat: '-2.1490', lng: '-79.9018', responsable: 'Jorge Salas', agentesIds: [5], imei: '359987654321098' }
     ] }
   ],
   eventForm: { titulo: '', lugar: '', fecha: '', hora: '', comentario: '', clientesSel: [], zonasSel: [] },
