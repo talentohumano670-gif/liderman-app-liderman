@@ -1,7 +1,7 @@
 /**
  * Claude API client for Liderbot.
  *
- * - Model: `LIDERBOT_MODEL` (default `claude-opus-5-5`), key: `ANTHROPIC_API_KEY`. Without a key the AI is off
+ * - Model: `LIDERBOT_MODEL` (default `claude-sonnet-5-5`), key: `ANTHROPIC_API_KEY`. Without a key the AI is off
  *   and Liderbot uses its rule-based answers.
  * - Manual tool loop so every tool runs server-side bound to the authenticated user (the model never chooses
  *   whose data it touches; tools take no user identifiers).
@@ -9,7 +9,7 @@
  */
 import Anthropic from '@anthropic-ai/sdk';
 
-export const aiModel = () => process.env.LIDERBOT_MODEL || 'claude-opus-5-5';
+export const aiModel = () => process.env.LIDERBOT_MODEL || 'claude-sonnet-5-5';
 export const aiEnabled = () => !!process.env.ANTHROPIC_API_KEY || !!testClient;
 
 /** Minimal surface used here, so tests can inject a fake client. */

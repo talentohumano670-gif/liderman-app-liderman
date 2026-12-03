@@ -37,7 +37,7 @@ function fakeClient(script: Any[]) {
     beta: { messages: { create: async (body: Any) => { requests.push(JSON.parse(JSON.stringify(body))); const r = script.shift(); if (r instanceof Error) throw r; return r; } } },
   };
 }
-const msg = (content: Any[], stop_reason: string) => ({ id: 'm', type: 'message', role: 'assistant', model: 'claude-opus-5-5', content, stop_reason, stop_details: null, usage: { input_tokens: 1, output_tokens: 1 } });
+const msg = (content: Any[], stop_reason: string) => ({ id: 'm', type: 'message', role: 'assistant', model: 'claude-sonnet-5-5', content, stop_reason, stop_details: null, usage: { input_tokens: 1, output_tokens: 1 } });
 
 before(async () => {
   await pool.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
@@ -90,7 +90,7 @@ test('AI mode: Claude calls a tool that acts on the authenticated user only', as
   assert.equal(row.unidad_id, 2);
   // request shape: model, low effort, fallback, system names the user, history kept, no user-id parameters in tools
   const req = fake.requests[0];
-  assert.equal(req.model, 'claude-opus-5-5');
+  assert.equal(req.model, 'claude-sonnet-5-5');
   assert.equal(req.output_config.effort, 'low');
   assert.equal(req.fallbacks, 'default');
   assert.match(req.system, /Cárdenas Izquierdo Luis Augusto/);
