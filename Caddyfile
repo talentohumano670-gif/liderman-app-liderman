@@ -1,0 +1,8 @@
+# HTTPS automático (Let's Encrypt) para App Liderman. DOMAIN se define en .env (ej. app.liderman.com.ec).
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:8080 {
+		# SSE (tiempo real) sin buffering
+		flush_interval -1
+	}
+}

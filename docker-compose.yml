@@ -1,4 +1,4 @@
-# Arranque local o en un servidor propio:  cp server/.env.example .env  (edite valores)  &&  docker compose up -d
+# Producción en el VPS (requiere el dominio apuntando a la IP del servidor):  cp server/.env.example .env  (edite valores)  &&  docker compose up -d
 services:
   db:
     image: postgres:16
@@ -16,7 +16,15 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgres://liderman:${DB_PASSWORD}@db:5432/liderman
-    ports: ["8080:8080"]
+    expose: ["8080"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      DOMAIN: ${DOMAIN:?Defina DOMAIN en .env (ej. app.liderman.com.ec)}
+    ports: ["80:80", "443:443"]
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro, caddy_data:/data, caddy_config:/config]
   backup:
     image: postgres:16
     restart: unless-stopped
@@ -32,3 +40,5 @@ services:
     entrypoint: ["sh", "-c", "while true; do sh /scripts/backup.sh || echo 'RESPALDO FALLÓ'; sleep 86400; done"]
 volumes:
   dbdata:
+  caddy_data:
+  caddy_config:
