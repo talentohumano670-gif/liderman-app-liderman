@@ -85,6 +85,9 @@ export function MobileProvider({ children }: { children: ReactNode }) {
   const [syncing, setSyncing] = useState(false);
   const queueRef = useRef<QueuedOp[]>([]);
   const syncingRef = useRef(false);
+  const retryDelay = useRef(5000);
+  const retryTimer = useRef<number | undefined>(undefined);
+  const syncNowRef = useRef<() => Promise<void>>(async () => {});
 
   const saveQueue = useCallback(async (q: QueuedOp[]) => { queueRef.current = q; setQueue(q); await set(K.queue, q); }, []);
 
@@ -130,12 +133,20 @@ export function MobileProvider({ children }: { children: ReactNode }) {
         if (!done.size) break; // server errors: retry later
       }
       await refresh();
+      retryDelay.current = 5000;
     } catch (e) {
-      if (!(e instanceof ApiError)) { /* network failure: retry later */ }
+      // Signal without internet, timeouts, server down: retry soon with backoff (5 s → 10 → 20 → 30 s max).
+      if (!(e instanceof ApiError) || e.status >= 500) {
+        window.clearTimeout(retryTimer.current);
+        retryTimer.current = window.setTimeout(() => syncNowRef.current(), retryDelay.current);
+        retryDelay.current = Math.min(retryDelay.current * 2, 30000);
+      }
     } finally {
       syncingRef.current = false; setSyncing(false);
     }
   }, [session, saveQueue, refresh]);
+
+  syncNowRef.current = syncNow;
 
   // Connectivity + periodic retry + live refresh.
   useEffect(() => {
@@ -144,7 +155,7 @@ export function MobileProvider({ children }: { children: ReactNode }) {
     const vis = () => document.visibilityState === 'visible' && syncNow().then(refresh);
     window.addEventListener('online', up); window.addEventListener('offline', down);
     document.addEventListener('visibilitychange', vis);
-    const t = window.setInterval(() => syncNow(), 30000);
+    const t = window.setInterval(() => syncNow(), 20000);
     return () => { window.removeEventListener('online', up); window.removeEventListener('offline', down); document.removeEventListener('visibilitychange', vis); clearInterval(t); };
   }, [syncNow, refresh]);
 

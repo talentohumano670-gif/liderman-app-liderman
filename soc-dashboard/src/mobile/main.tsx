@@ -14,6 +14,6 @@ createRoot(document.getElementById('root')!).render(
 );
 
 // Installable + offline shell (not inside the native Android wrapper, which bundles its files).
-if ('serviceWorker' in navigator && location.protocol === 'https:' && !('Capacitor' in window)) {
+if ('serviceWorker' in navigator && window.isSecureContext && !('Capacitor' in window)) {
   window.addEventListener('load', () => navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}));
 }
