@@ -34,14 +34,17 @@ async function flush() {
 
 export function startGps() {
   if (watchId != null || !('geolocation' in navigator)) return;
+  let first = true;
   watchId = navigator.geolocation.watchPosition(async pos => {
     const p: Pt = { uuid: crypto.randomUUID(), lat: +pos.coords.latitude.toFixed(6), lng: +pos.coords.longitude.toFixed(6), accuracy: pos.coords.accuracy, at: new Date(pos.timestamp).toISOString() };
     lastPosition = { lat: p.lat, lng: p.lng };
     if (last && dist(last, p) < 15 && Date.parse(p.at) - Date.parse(last.at) < 60000) return;
     last = p;
     await set(KEY, [...((await get<Pt[]>(KEY)) || []), p].slice(-5000));
+    // Upload the first fix immediately so the SOC map shows the user right after login.
+    if (first) { first = false; flush(); }
   }, () => { /* permission denied or unavailable */ }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
-  flushTimer = window.setInterval(flush, 30000);
+  flushTimer = window.setInterval(flush, 20000);
   window.addEventListener('online', flush);
 }
 

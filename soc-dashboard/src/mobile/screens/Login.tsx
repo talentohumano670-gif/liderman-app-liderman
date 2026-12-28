@@ -2,7 +2,7 @@ import { asset } from '../../lib/asset';
 import { useState } from 'react';
 import { C } from '../../lib/theme';
 import { useMobile } from '../store';
-import { getApiBase, setApiBase } from '../../shared/api';
+import { getApiBase, setApiBase, hasConfiguredServer, BUILT_IN_API_BASE } from '../../shared/api';
 import { demoAccounts, findDemo, serverReachable } from '../../shared/demoAccounts';
 import { Dialog, field, lbl, primaryBtn } from './M1_ui';
 
@@ -22,11 +22,15 @@ export default function Login() {
     if (!username.trim() || !password.trim()) { setError('Ingrese usuario y contraseña para continuar.'); return; }
     setBusy(true); setError('');
     try {
-      // Without a reachable server the app runs in demonstration mode with the demo accounts.
-      if (!online || !(await serverReachable(getApiBase()))) {
+      if (!online) throw new Error('Sin conexión. El primer ingreso requiere internet; luego la app funciona sin cobertura.');
+      const reachable = await serverReachable(getApiBase());
+      if (!reachable) {
+        // A copy tied to a real server never falls back to demo accounts.
+        if (hasConfiguredServer()) throw new Error('No se pudo conectar con el servidor. Verifique su conexión a internet e intente de nuevo.');
+        // Demonstration copy (no server): demo accounts only.
         const demo = findDemo(demoAccounts.mobile, username, password);
         if (demo) { await loginDemo(demo.rol); return; }
-        throw new Error(online ? 'Usuario o contraseña incorrectos.' : 'Sin conexión. El primer ingreso requiere internet; luego la app funciona sin cobertura.');
+        throw new Error('Usuario o contraseña incorrectos.');
       }
       await login(username.trim().toLowerCase(), password.trim());
     }
@@ -89,7 +93,7 @@ export default function Login() {
       {serverOpen && (
         <Dialog onClose={() => setServerOpen(false)}>
           <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>Servidor</div>
-          <div style={{ fontSize: 11, color: C.soft, marginBottom: 10 }}>Dirección del servidor de App Liderman (ej. https://soc.liderman.com.ec). Déjelo vacío si abrió la app desde el navegador del servidor.</div>
+          <div style={{ fontSize: 11, color: C.soft, marginBottom: 10 }}>Dirección del servidor de App Liderman (ej. https://soc.liderman.com.ec). Déjelo vacío para usar el servidor configurado de fábrica{BUILT_IN_API_BASE ? ` (${BUILT_IN_API_BASE})` : ''}.</div>
           <label style={lbl}>URL del servidor</label>
           <input value={server} onChange={e => setServer(e.target.value)} placeholder="https://" inputMode="url" autoCapitalize="none" style={{ ...field, background: C.bg }} />
           <div style={{ display: 'flex', gap: 8 }}>

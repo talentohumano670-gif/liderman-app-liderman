@@ -152,14 +152,22 @@ export async function apiRoutes(app: FastifyInstance) {
 
   // ---------- Presence (app session open / closed) ----------
   app.post('/api/presence', { preHandler: authenticate }, async (req, reply) => {
-    const estado = (req.body as Json)?.estado;
+    const body = (req.body as Json) || {};
+    const estado = body.estado;
     if (estado !== 'activo' && estado !== 'inactivo') return reply.code(400).send({ error: 'estado inválido' });
     const activo = estado === 'activo';
+    // The app sends its current position with "activo", so the Radar shows the user at once.
+    const lat = Number(body.lat), lng = Number(body.lng);
+    const hasPos = activo && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0);
     await pool.query(`INSERT INTO presencia (usuario_id, activo, desde, last_seen) VALUES ($1, $2, now(), now())
       ON CONFLICT (usuario_id) DO UPDATE SET activo = $2, last_seen = now(),
         desde = CASE WHEN presencia.activo = $2 THEN presencia.desde ELSE now() END`, [req.user.id, activo]);
+    if (hasPos) {
+      await pool.query('INSERT INTO gps_posiciones (usuario_id, lat, lng, accuracy, recorded_at) VALUES ($1,$2,$3,$4, now())',
+        [req.user.id, lat, lng, Number.isFinite(Number(body.accuracy)) ? Number(body.accuracy) : null]);
+    }
     await audit(req.user.username, activo ? 'app_sesion_abierta' : 'app_sesion_cerrada');
-    publish({ type: 'gps', usuarioId: req.user.id, lat: 0, lng: 0, at: new Date().toISOString() });
+    publish({ type: 'gps', usuarioId: req.user.id, lat: hasPos ? lat : 0, lng: hasPos ? lng : 0, at: new Date().toISOString() });
     return { ok: true };
   });
 

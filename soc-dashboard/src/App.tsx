@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Login from './Login';
 import Layout from './Layout';
 import { useApp } from './store/AppStore';
-import { api, login as apiLogin, refreshTokens, setRefreshHandler, setToken, setUnauthorizedHandler } from './shared/api';
+import { api, login as apiLogin, refreshTokens, setRefreshHandler, setToken, setUnauthorizedHandler, getApiBase, hasConfiguredServer } from './shared/api';
 import type { SessionUser } from './shared/api';
 import { demoAccounts, findDemo, serverReachable } from './shared/demoAccounts';
 
@@ -54,7 +54,7 @@ export default function App() {
 
   /** Returns an error message, or null on success. */
   const login = async (username: string, password: string, remember: boolean): Promise<string | null> => {
-    if (await serverReachable('')) {
+    if (await serverReachable(getApiBase())) {
       try {
         const r = await apiLogin(username, password, { canal: 'web', deviceLabel: `SOC web · ${navigator.platform || 'navegador'}` });
         if (r.user.tipo === 'liderman' && r.user.perfil === 'Agente') {
@@ -71,6 +71,8 @@ export default function App() {
         return (e as Error).message;
       }
     }
+    // A copy tied to a real server never falls back to demo mode.
+    if (hasConfiguredServer()) return 'No se pudo conectar con el servidor. Verifique su conexión a internet e intente de nuevo.';
     // No server: demo mode with the design's data, demo accounts only.
     const demo = findDemo(demoAccounts.soc, username, password);
     if (!demo) return 'Usuario o contraseña incorrectos.';

@@ -1,0 +1,38 @@
+# Despliegue en Render (https://render.com) con un clic:
+#   https://render.com/deploy?repo=https://github.com/talentohumano670-gif/liderman-app-liderman
+# Crea la base PostgreSQL y el servidor (API + SOC web + app celular) con HTTPS incluido.
+# Durante la creación Render pide los valores marcados "sync: false".
+databases:
+  - name: liderman-db
+    databaseName: liderman
+    user: liderman
+    region: virginia            # la región más cercana a Ecuador
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: app-liderman
+    runtime: docker
+    region: virginia
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: liderman-db, property: connectionString }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASSWORD        # contraseña del administrador inicial (mínimo 8, letras y números)
+        sync: false
+      - key: SEED_DEMO             # true = carga los datos de demostración; false para empezar vacío
+        value: "true"
+      - key: DEMO_PASSWORD         # contraseña de los usuarios demo (lcardenas, jsalas…). Elija una propia.
+        sync: false
+      - key: CORS_ORIGIN           # la web publicada en GitHub Pages también usa este servidor
+        value: https://talentohumano670-gif.github.io
+      - key: LIDERBOT_MODEL
+        value: claude-sonnet-5-5
+      - key: ANTHROPIC_API_KEY     # opcional: Liderbot con IA
+        sync: false

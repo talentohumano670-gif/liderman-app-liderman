@@ -11,7 +11,13 @@ let token: string | null = null;
  * Server base URL. Empty = same origin (web/PWA served by the API server). The Android APK stores the
  * configured server URL (e.g. https://soc.liderman.com.ec) in localStorage under `apiBase`.
  */
-export const getApiBase = () => { try { return (localStorage.getItem('apiBase') || '').replace(/\/+$/, ''); } catch { return ''; } };
+/** Server baked into the build (production APK / web): VITE_API_BASE in soc-dashboard/.env.production. */
+export const BUILT_IN_API_BASE = String(import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '');
+export const getApiBase = () => {
+  try { return (localStorage.getItem('apiBase') || BUILT_IN_API_BASE).replace(/\/+$/, ''); } catch { return BUILT_IN_API_BASE; }
+};
+/** True when this copy of the app is tied to a real server (never fall back to demo accounts). */
+export const hasConfiguredServer = () => !!getApiBase();
 export const setApiBase = (url: string) => { try { localStorage.setItem('apiBase', url.trim().replace(/\/+$/, '')); } catch { /* ignore */ } };
 let onUnauthorized: (() => void) | null = null;
 

@@ -162,7 +162,11 @@ export function MobileProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!session || session.demo) return;
     // Opening the app with a session marks the user as active in the SOC's Radar Operativo.
+    // Mark the user active in the SOC Radar right away, then again with the position once GPS answers.
     api('/presence', { body: { estado: 'activo' } }).catch(() => {});
+    import('./gps').then(({ currentPosition }) => currentPosition()).then(pos => {
+      if (pos) api('/presence', { body: { estado: 'activo', ...pos } }).catch(() => {});
+    });
     refreshPushSubscription();
     refresh().then(() => syncNow());
     let timer: number | undefined;
