@@ -62,7 +62,7 @@ export interface SessionUser {
 }
 
 export interface Tokens { token: string; refreshToken: string; user: SessionUser }
-export const login = (username: string, password: string, device?: { deviceId?: string; deviceLabel?: string; canal?: 'web' | 'app' }) =>
+export const login = (username: string, password: string, device?: { deviceId?: string; deviceLabel?: string; canal?: 'web' | 'app'; otp?: string }) =>
   api<Tokens>('/auth/login', { body: { username, password, ...device } });
 export const refreshTokens = (refreshToken: string) => api<Tokens>('/auth/refresh', { body: { refreshToken } });
 

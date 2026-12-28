@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import Login from './Login';
+import type { LoginError } from './Login';
 import Layout from './Layout';
 import { useApp } from './store/AppStore';
-import { api, login as apiLogin, refreshTokens, setRefreshHandler, setToken, setUnauthorizedHandler, getApiBase, hasConfiguredServer } from './shared/api';
+import { api, ApiError, login as apiLogin, refreshTokens, setRefreshHandler, setToken, setUnauthorizedHandler, getApiBase, hasConfiguredServer } from './shared/api';
 import type { SessionUser } from './shared/api';
 import { demoAccounts, findDemo, serverReachable } from './shared/demoAccounts';
 
@@ -53,13 +54,14 @@ export default function App() {
   }, []);
 
   /** Returns an error message, or null on success. */
-  const login = async (username: string, password: string, remember: boolean): Promise<string | null> => {
+  /** Returns null on success, or an error (with requires2fa when the account needs its verification code). */
+  const login = async (username: string, password: string, remember: boolean, otp?: string): Promise<LoginError | null> => {
     if (await serverReachable(getApiBase())) {
       try {
-        const r = await apiLogin(username, password, { canal: 'web', deviceLabel: `SOC web · ${navigator.platform || 'navegador'}` });
+        const r = await apiLogin(username, password, { canal: 'web', deviceLabel: `SOC web · ${navigator.platform || 'navegador'}`, ...(otp ? { otp } : {}) });
         if (r.user.tipo === 'liderman' && r.user.perfil === 'Agente') {
           setToken(r.token); await api('/auth/logout', { body: {} }).catch(() => {}); setToken(null);
-          return 'Los agentes ingresan desde la app celular.';
+          return { error: 'Los agentes ingresan desde la app celular.' };
         }
         setToken(r.token);
         await connect(r.user);
@@ -68,14 +70,15 @@ export default function App() {
         setSaved(s);
         return null;
       } catch (e) {
-        return (e as Error).message;
+        const requires2fa = e instanceof ApiError && !!(e.body as { requires2fa?: boolean } | undefined)?.requires2fa;
+        return { error: (e as Error).message, requires2fa };
       }
     }
     // A copy tied to a real server never falls back to demo mode.
-    if (hasConfiguredServer()) return 'No se pudo conectar con el servidor. Verifique su conexión a internet e intente de nuevo.';
+    if (hasConfiguredServer()) return { error: 'No se pudo conectar con el servidor. Verifique su conexión a internet e intente de nuevo.' };
     // No server: demo mode with the design's data, demo accounts only.
     const demo = findDemo(demoAccounts.soc, username, password);
-    if (!demo) return 'Usuario o contraseña incorrectos.';
+    if (!demo) return { error: 'Usuario o contraseña incorrectos.' };
     const s = { username: demo.username, demo: true };
     try { store(remember).setItem(SESSION_KEY, JSON.stringify(s)); } catch { /* ignore */ }
     setSaved(s);

@@ -81,7 +81,7 @@ function UserModal({ form: f, setForm, onClose, onSave }: { form: UserForm; setF
   const togglePermiso = (m: string) => set({ permisos: f.permisos.includes(m) ? f.permisos.filter(x => x !== m) : [...f.permisos, m] });
   const onPhoto = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) set({ foto: await fileToDataUrl(file) });
+    if (file) { try { set({ foto: await fileToDataUrl(file) }); } catch (e) { alert((e as Error).message); } }
   };
   const save = () => {
     if (!f.nombres.trim() || !f.username.trim()) return;
@@ -159,7 +159,7 @@ function UserModal({ form: f, setForm, onClose, onSave }: { form: UserForm; setF
             {f.foto
               ? <img src={f.foto} alt="Foto del personal" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               : <><i className="ri-image-add-line" style={{ fontSize: 18 }} />Arrastra la foto del personal</>}
-            <input type="file" accept="image/*" onChange={onPhoto} style={{ display: 'none' }} />
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onPhoto} style={{ display: 'none' }} />
           </label>
         </>}
 

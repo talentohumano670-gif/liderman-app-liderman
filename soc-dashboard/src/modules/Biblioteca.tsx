@@ -1,9 +1,8 @@
 import { asset, absAsset } from '../lib/asset';
 import { useMemo, useState } from 'react';
-import * as XLSX from 'xlsx';
 import { useApp } from '../store/AppStore';
 import { C, tint } from '../lib/theme';
-import { printRecordPdf } from '../lib/files';
+import { printRecordPdf, downloadAoa } from '../lib/files';
 import { card, input } from '../components/ui';
 import { buildBitacoras, filterRecords } from './D_bitacoras';
 import type { BitacoraDef, Col, Rec } from './D_bitacoras';
@@ -60,14 +59,13 @@ export default function Biblioteca() {
     w.onload = () => w.print();
   };
 
-  /** Full-detail Excel: report header block, then the table. Photo cells carry the image reference. */
+  /** Full-detail Excel: report header block, then the table. Selfies are embedded as pictures. */
   const exportExcel = (d: BitacoraDef) => {
-    const aoa: unknown[][] = [...metaPairs(d), [], d.columns.map(([h]) => h), ...rows.map(r => d.columns.map(([, k]) => (k === 'foto' ? (String(r[k] || '').startsWith('data:') ? 'Foto adjunta (ver PDF)' : r[k] || '') : r[k] ?? '')))];
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = d.columns.map(([h]) => ({ wch: Math.max(12, h.length + 2) }));
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, d.titulo.replace(/[\\/?*[\]:]/g, '').slice(0, 31));
-    XLSX.writeFile(wb, `${d.key}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    const meta = metaPairs(d);
+    const aoa: unknown[][] = [...meta, [], d.columns.map(([h]) => h), ...rows.map(r => d.columns.map(([, k]) => r[k] ?? ''))];
+    downloadAoa(`${d.key}_${new Date().toISOString().slice(0, 10)}.xlsx`, aoa, {
+      sheetName: d.titulo, headerRow: meta.length + 2, widths: d.columns.map(([h, k]) => (k === 'foto' ? 10 : Math.max(12, h.length + 2))),
+    });
   };
 
   const viewRecord = (d: BitacoraDef, r: Rec) => {

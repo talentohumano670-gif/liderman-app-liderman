@@ -10,6 +10,7 @@ export interface DbUser {
   cedula: string | null; correo: string | null; telefono: string | null; foto: string | null; permisos: string[];
   activo: boolean; extra: Json; created_at: Date;
   failed_attempts: number; locked_until: Date | null; password_changed_at: Date;
+  totp_secret_enc: string | null; totp_enabled: boolean; totp_recovery: string[]; totp_last_step: string | number | null;
 }
 
 /** Argon2id for new passwords (OWASP / proforma A04); bcrypt hashes from earlier versions still verify and get upgraded at login. */
@@ -59,7 +60,7 @@ export async function findById(id: number) {
 export class PolicyError extends Error {}
 
 const KNOWN = new Set(['id', 'tipo', 'nombres', 'username', 'perfil', 'cedula', 'correo', 'telefono', 'foto', 'permisos', 'activo',
-  'fechaCreacion', 'bloqueado', 'password', 'telefonoLiderman', 'celularCliente', 'telefonoLidermanVerificado', 'celularClienteVerificado']);
+  'fechaCreacion', 'bloqueado', 'totpEnabled', 'requires2faSetup', 'password', 'telefonoLiderman', 'celularCliente', 'telefonoLidermanVerificado', 'celularClienteVerificado']);
 
 /**
  * Apply the SOC's users list: upsert by username. A non-empty `password` is hashed and never stored in clear.

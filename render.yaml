@@ -32,6 +32,8 @@ services:
         sync: false
       - key: CORS_ORIGIN           # la web publicada en GitHub Pages también usa este servidor
         value: https://talentohumano670-gif.github.io
+      - key: REQUIRE_ADMIN_2FA       # los administradores deben activar la verificación en dos pasos
+        value: "true"
       - key: LIDERBOT_MODEL
         value: claude-sonnet-5-5
       - key: ANTHROPIC_API_KEY     # opcional: Liderbot con IA

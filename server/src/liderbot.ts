@@ -41,7 +41,7 @@ export function inSchedule(s: Json, now: Date) {
   return dayOk && timeOk;
 }
 
-async function sendWhatsApp(to: string, text: string) {
+export async function sendWhatsApp(to: string, text: string) {
   const { token, phoneNumberId } = config.whatsapp;
   if (!token || !phoneNumberId || !to) return false;
   try {

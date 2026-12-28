@@ -70,7 +70,7 @@ export default function Clientes() {
   const removePunto = (c: Cliente, u: Unidad, pid: number) =>
     setState(s => ({ clientes: mapUnidad(s.clientes, c.id, u.id, x => ({ ...x, puntosRonda: (x.puntosRonda || []).filter((p: { id: number }) => p.id !== pid) })) }));
 
-  const onLogo = async (file?: File) => { if (file) { const logo = await fileToDataUrl(file); setClienteForm(f => ({ ...f, logo })); } };
+  const onLogo = async (file?: File) => { if (file) { try { const logo = await fileToDataUrl(file); setClienteForm(f => ({ ...f, logo })); } catch (e) { alert((e as Error).message); } } };
 
   const filtered = clientes.filter(c => c.nombre.toLowerCase().includes(search.trim().toLowerCase()));
 
@@ -176,7 +176,7 @@ export default function Clientes() {
             <ClienteLogo cliente={{ nombre: clienteForm.nombre || '?', logo: clienteForm.logo }} size={48} />
             <label style={{ padding: '7px 12px', border: `1px dashed ${C.primary}`, borderRadius: 8, color: C.primary, fontSize: 11.5, fontWeight: 600, cursor: 'pointer' }}>
               <i className="ri-image-add-line" style={{ marginRight: 4 }} />{clienteForm.logo ? 'Cambiar logo' : 'Subir logo'}
-              <input type="file" accept="image/*" hidden onChange={e => onLogo(e.target.files?.[0])} />
+              <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => onLogo(e.target.files?.[0])} />
             </label>
           </div>
           <label style={label}>Nombre del Cliente</label>

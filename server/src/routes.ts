@@ -12,6 +12,8 @@ import { bus, publish } from './events.ts';
 import type { BusEvent } from './events.ts';
 import { config } from './config.ts';
 import { newEventsPushPayloads, sendPushToAll, sendPushToSupervision } from './push.ts';
+import { findInvalidUpload } from './uploads.ts';
+import { securityAlert } from './security.ts';
 
 const KEY_RE = /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/;
 
@@ -48,6 +50,11 @@ export async function apiRoutes(app: FastifyInstance) {
     const body = req.body as { value: Json; version?: number };
     if (!KEY_RE.test(key) || TRANSIENT_KEY.test(key)) return reply.code(400).send({ error: 'Clave inválida' });
     if (body?.value === undefined) return reply.code(400).send({ error: 'Falta value' });
+    const bad = findInvalidUpload(body.value);
+    if (bad) {
+      securityAlert('archivo_rechazado', `${key}: ${bad}`, { usuario: req.user.username, ip: req.ip }).catch(() => {});
+      return reply.code(400).send({ error: `Archivo rechazado — ${bad}` });
+    }
     if (key === 'users') {
       if (!Array.isArray(body.value)) return reply.code(400).send({ error: 'users debe ser una lista' });
       let credentials;
@@ -89,7 +96,10 @@ export async function apiRoutes(app: FastifyInstance) {
         }
         results.push({ uuid: op.data.uuid, action: op.data.action, status: r.duplicate ? 'duplicate' : 'ok' });
       } catch (e) {
-        if (e instanceof Forbidden) results.push({ uuid: op.data.uuid, action: op.data.action, status: 'rejected', error: e.message });
+        if (e instanceof Forbidden) {
+          if (/rechazad/.test(e.message)) securityAlert('archivo_rechazado', `${op.data.tipo}: ${e.message}`, { usuario: req.user.username, ip: req.ip }).catch(() => {});
+          results.push({ uuid: op.data.uuid, action: op.data.action, status: 'rejected', error: e.message });
+        }
         else { req.log.error(e); results.push({ uuid: op.data.uuid, action: op.data.action, status: 'error', error: 'Error del servidor, se reintentará' }); }
       }
     }

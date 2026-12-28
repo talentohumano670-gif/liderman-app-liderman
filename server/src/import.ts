@@ -5,7 +5,7 @@
  * Une por nombre (cliente, unidad, punto), usuario y cédula, así que se puede volver a ejecutar sin duplicar.
  * Las contraseñas de los usuarios nuevos se generan aquí y se escriben en credenciales-<fecha>.csv.
  */
-import * as XLSX from 'xlsx';
+import ExcelJS from 'exceljs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type pg from 'pg';
@@ -30,11 +30,33 @@ const cedula = (v: unknown) => { const d = s(v).replace(/\D/g, ''); return d.len
 
 export interface ImportResult { errores: string[]; resumen: Record<string, number>; credenciales: { usuario: string; clave: string; nombres: string; perfil: string; celular: string }[] }
 
-export function readWorkbook(buf: Buffer) {
-  const wb = XLSX.read(buf, { type: 'buffer' });
+const cellValue = (v: unknown): unknown => {
+  if (v == null) return '';
+  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  if (typeof v === 'object') {
+    const o = v as { text?: unknown; result?: unknown; richText?: { text: string }[] };
+    if (o.richText) return o.richText.map(r => r.text).join('');
+    if (o.result != null) return o.result;
+    if (o.text != null) return o.text;
+    return '';
+  }
+  return v;
+};
+
+export async function readWorkbook(buf: Buffer) {
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(buf as unknown as ArrayBuffer);
   const sheet = (n: string): Row[] => {
-    const name = wb.SheetNames.find(x => key(x) === key(n));
-    return name ? XLSX.utils.sheet_to_json<Row>(wb.Sheets[name], { defval: '' }).filter(r => Object.values(r).some(v => s(v))) : [];
+    const ws = wb.worksheets.find(x => key(x.name) === key(n));
+    if (!ws) return [];
+    const headers = (ws.getRow(1).values as unknown[]).slice(1).map(h => s(cellValue(h)));
+    const out: Row[] = [];
+    for (let r = 2; r <= ws.rowCount; r++) {
+      const vals = ws.getRow(r).values as unknown[];
+      const row: Row = Object.fromEntries(headers.map((h, i) => [h, cellValue(vals[i + 1])]));
+      if (Object.values(row).some(v => s(v))) out.push(row);
+    }
+    return out;
   };
   return {
     clientes: sheet('Clientes'), unidades: sheet('Unidades'), puntos: sheet('Puntos de ronda'),
@@ -43,7 +65,7 @@ export function readWorkbook(buf: Buffer) {
 }
 
 /** Validate everything first; nothing is written if there is any error. */
-export function validate(d: ReturnType<typeof readWorkbook>) {
+export function validate(d: Awaited<ReturnType<typeof readWorkbook>>) {
   const err: string[] = [];
   const coord = (hoja: string, fila: number, lat: unknown, lng: unknown) => {
     const la = Number(lat), lo = Number(lng);
@@ -112,7 +134,7 @@ export function validate(d: ReturnType<typeof readWorkbook>) {
 
 const nextId = (list: { id?: number }[]) => list.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1;
 
-export async function importData(d: ReturnType<typeof readWorkbook>, c: pg.PoolClient, leaders: Map<string, string>): Promise<Omit<ImportResult, 'errores'>> {
+export async function importData(d: Awaited<ReturnType<typeof readWorkbook>>, c: pg.PoolClient, leaders: Map<string, string>): Promise<Omit<ImportResult, 'errores'>> {
   // 1. Users (new ones get a generated password).
   const existing = new Set((await c.query('SELECT lower(username) u FROM usuarios')).rows.map(r => r.u));
   const credenciales: ImportResult['credenciales'] = [];
@@ -197,7 +219,7 @@ async function main() {
   const file = process.argv[2];
   const dry = process.argv.includes('--dry-run');
   if (!file) { console.error('Uso: npm run import -- archivo.xlsx [--dry-run]'); process.exit(2); }
-  const d = readWorkbook(readFileSync(file));
+  const d = await readWorkbook(readFileSync(file));
   const { errores, leaders } = validate(d);
   if (errores.length) { console.error(`Se encontraron ${errores.length} errores; no se cargó nada:\n- ${errores.join('\n- ')}`); process.exit(1); }
   if (dry) { console.log('Validación OK (dry-run, no se escribió nada).'); return; }

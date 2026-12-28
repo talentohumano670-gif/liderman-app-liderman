@@ -116,3 +116,9 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
   id SERIAL PRIMARY KEY, usuario_id INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
   endpoint TEXT UNIQUE NOT NULL, keys JSONB NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS server_secrets (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+
+-- Verificación en dos pasos (TOTP) para administradores.
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS totp_secret_enc TEXT;
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS totp_enabled BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS totp_recovery JSONB NOT NULL DEFAULT '[]';
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS totp_last_step BIGINT;

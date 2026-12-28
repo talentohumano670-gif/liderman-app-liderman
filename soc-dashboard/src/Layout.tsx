@@ -5,6 +5,7 @@ import { menuDefs } from './lib/constants';
 import type { View } from './lib/constants';
 import { C } from './lib/theme';
 import { QrModal } from './components/QrModal';
+import Seguridad2FA from './components/Seguridad2FA';
 import { modules } from './modules';
 
 /** Module permission names (Róster Operativo) → SOC views. */
@@ -18,6 +19,7 @@ export default function Layout({ onLogout }: { onLogout: () => void }) {
   const { state, setState } = useApp();
   const [clock, setClock] = useState(() => new Date().toLocaleTimeString('es-EC'));
   const [userMenu, setUserMenu] = useState(false);
+  const [show2fa, setShow2fa] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
 
   useEffect(() => {
@@ -25,7 +27,7 @@ export default function Layout({ onLogout }: { onLogout: () => void }) {
     return () => clearInterval(t);
   }, []);
 
-  const user = state.sessionUser as { nombres: string; perfil: string; permisos: string[]; tipo: string } | undefined;
+  const user = state.sessionUser as { nombres: string; perfil: string; permisos: string[]; tipo: string; totpEnabled?: boolean; requires2faSetup?: boolean } | undefined;
   const isAdminUser = !user || (user.tipo === 'liderman' && user.perfil === 'Administrador');
   // Non-admin users only see the modules the administrator granted them (Róster Operativo → módulos visibles).
   const visibleMenu = isAdminUser ? menuDefs : menuDefs.filter(m => (user!.permisos || []).some(p => PERMISO_VIEWS[p]?.includes(m.view)));
@@ -96,6 +98,11 @@ export default function Layout({ onLogout }: { onLogout: () => void }) {
               <i className="ri-arrow-down-s-line" style={{ color: C.muted }} />
               {userMenu && (
                 <div style={{ position: 'absolute', top: 'calc(100% + 6px)', right: 0, background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: 6, minWidth: 150, boxShadow: '0 8px 20px rgba(0,0,0,.4)', zIndex: 20 }}>
+                  {state.serverMode && isAdminUser && (
+                    <div onClick={() => setShow2fa(true)} style={{ padding: '8px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, color: C.text }}>
+                      <i className={user?.totpEnabled ? 'ri-shield-check-line' : 'ri-shield-keyhole-line'} style={{ color: user?.totpEnabled ? C.success : C.warning }} />Verificación en dos pasos
+                    </div>
+                  )}
                   <div onClick={onLogout} style={{ padding: '8px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, color: C.danger }}><i className="ri-logout-box-line" />Cerrar Sesión</div>
                 </div>
               )}
@@ -111,6 +118,20 @@ export default function Layout({ onLogout }: { onLogout: () => void }) {
         </main>
       </div>
       <QrModal />
+      {show2fa && <Seguridad2FA onClose={() => setShow2fa(false)} onChange={enabled => setState(st => ({ sessionUser: { ...st.sessionUser, totpEnabled: enabled, requires2faSetup: enabled ? false : st.sessionUser?.requires2faSetup } }))} />}
+      {state.serverMode && user?.requires2faSetup && !user.totpEnabled && !show2fa && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 180, background: 'rgba(5,8,16,0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div role="alertdialog" style={{ background: C.bg, border: `1px solid ${C.warning}`, borderRadius: 12, padding: 24, width: 420, maxWidth: '100%', textAlign: 'center' }}>
+            <i className="ri-shield-keyhole-line" style={{ fontSize: 40, color: C.warning }} />
+            <h4 style={{ margin: '8px 0', fontSize: 16 }}>Active la verificación en dos pasos</h4>
+            <p style={{ fontSize: 12.5, color: C.soft, margin: '0 0 16px' }}>Por seguridad, las cuentas de administrador deben confirmar el ingreso con un código del celular. Tarda menos de un minuto.</p>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
+              <button onClick={onLogout} style={{ padding: '9px 16px', border: `1px solid ${C.border}`, borderRadius: 8, background: 'transparent', color: C.soft, fontSize: 12.5, cursor: 'pointer' }}>Cerrar sesión</button>
+              <button onClick={() => setShow2fa(true)} style={{ padding: '9px 16px', border: 'none', borderRadius: 8, background: C.primary, color: '#fff', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>Activar ahora</button>
+            </div>
+          </div>
+        </div>
+      )}
       {state.liveAlert && (
         <div role="alert" style={{ position: 'fixed', top: 74, right: 24, zIndex: 200, background: C.danger, color: '#fff', borderRadius: 10, padding: '12px 16px', boxShadow: '0 10px 30px rgba(0,0,0,.5)', maxWidth: 340 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>

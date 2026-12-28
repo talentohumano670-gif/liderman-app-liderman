@@ -35,6 +35,12 @@ services:
       PGPASSWORD: ${DB_PASSWORD}
       PGDATABASE: liderman
       BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?Defina BACKUP_PASSPHRASE en .env}
+      # Copia externa opcional (recomendado): bucket S3 compatible con bloqueo de objetos/versionado activado
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      AWS_ACCESS_KEY_ID: ${BACKUP_S3_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET:-}
+      AWS_DEFAULT_REGION: ${BACKUP_S3_REGION:-us-east-1}
     volumes: [./scripts:/scripts:ro, ./backups:/backups]
     # Un respaldo al arrancar y luego cada 24 h.
     entrypoint: ["sh", "-c", "while true; do sh /scripts/backup.sh || echo 'RESPALDO FALLÓ'; sleep 86400; done"]

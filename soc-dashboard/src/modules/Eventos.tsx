@@ -66,7 +66,7 @@ export default function Eventos() {
     const ev: Evento = { titulo: form.titulo.trim(), fecha: fmtFecha(form.fecha), hora: form.hora || '—', lugar: form.lugar || '—', comentario: form.comentario, destinatarios: destinatarios.length ? destinatarios : ['General'], ...(form.foto ? { foto: form.foto } : {}) };
     setState(st => ({ events: [ev, ...(st.events || [])], showEventModal: false, clienteFilterOpen: false, zonaFilterOpen: false }));
   };
-  const onPhoto = async (file?: File) => { if (file) setField('foto', await fileToDataUrl(file)); };
+  const onPhoto = async (file?: File) => { if (file) { try { setField('foto', await fileToDataUrl(file)); } catch (e) { alert((e as Error).message); } } };
 
   const cSel = form.clientesSel, zSel = form.zonasSel;
   const clienteLabel = cSel.length === 0 ? 'Seleccionar clientes' : cSel.length === clienteCatalog.length ? 'Todos los clientes' : `${cSel.length} cliente(s)`;
@@ -136,7 +136,7 @@ export default function Eventos() {
             <label style={{ margin: '6px 0 12px', height: 120, borderRadius: 8, overflow: 'hidden', border: `1px dashed ${C.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: C.soft, fontSize: 12, background: form.foto ? `center/cover no-repeat url("${form.foto}")` : C.card }}
               onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); onPhoto(e.dataTransfer.files?.[0]); }}>
               {!form.foto && <span><i className="ri-image-add-line" style={{ marginRight: 6 }} />Arrastra una foto del evento</span>}
-              <input type="file" accept="image/*" hidden onChange={e => onPhoto(e.target.files?.[0])} />
+              <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => onPhoto(e.target.files?.[0])} />
             </label>
 
             <label style={{ ...lbl, display: 'flex', justifyContent: 'space-between' }}><span>Comentario</span><span>{form.comentario.length}/500</span></label>

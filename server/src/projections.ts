@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { mutateKey, getKey } from './state.ts';
 import type { Json } from './state.ts';
 import type { DbUser } from './users.ts';
+import { imageProblem, findInvalidUpload } from './uploads.ts';
 
 const TZ = 'America/Guayaquil';
 export const fecha = (d: Date) => d.toLocaleDateString('es-EC', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: TZ });
@@ -136,11 +137,12 @@ const handlers: Record<string, (ctx: Ctx) => Promise<{ key: string; version: num
   async 'asistencia:create'(ctx) {
     const d = ctx.op.data;
     if (!d.foto) throw new Forbidden('La selfie de ingreso es obligatoria');
+    const fp = imageProblem(d.foto); if (fp) throw new Forbidden(`Selfie rechazada: ${fp}`);
     return [
       await append(ctx, 'asistenciaAgentesLog', {
         _uuid: ctx.op.uuid, _at: ctx.op.at, fecha: fecha(ctx.at), horaIngreso: hora(ctx.at), horaSalida: '—', tiempoLabor: 'En curso',
         nombre: s(d.nombre || ctx.user.nombres, 200), cedula: s(d.cedula, 20), estado: 'Activo', cliente: ctx.cliente, unidad: ctx.unidad,
-        perfil: ctx.user.perfil, foto: s(d.foto, 400_000), fotoSalida: '',
+        perfil: ctx.user.perfil, foto: s(d.foto, 2_000_000), fotoSalida: '',
       }),
       await append(ctx, 'turnos', {
         _uuid: ctx.op.uuid, ingreso: hora(ctx.at), salida: '—', usuario: ctx.user.nombres, perfil: ctx.user.perfil,
@@ -149,8 +151,9 @@ const handlers: Record<string, (ctx: Ctx) => Promise<{ key: string; version: num
     ];
   },
   async 'asistencia:salida'(ctx) {
-    const foto = s(ctx.op.data.foto, 400_000);
+    const foto = s(ctx.op.data.foto, 2_000_000);
     if (!foto) throw new Forbidden('La selfie de salida es obligatoria');
+    const fp = imageProblem(foto); if (fp) throw new Forbidden(`Selfie rechazada: ${fp}`);
     return [
       await patch(ctx, 'asistenciaAgentesLog', x => ({ ...x, horaSalida: hora(ctx.at), tiempoLabor: duracion(x._at, ctx.at), estado: 'Turno Finalizado', fotoSalida: foto })),
       await patch(ctx, 'turnos', x => ({ ...x, salida: hora(ctx.at), estado: 'SALIDA REGISTRADA', estColor: '#f6b93b' })),
@@ -158,7 +161,8 @@ const handlers: Record<string, (ctx: Ctx) => Promise<{ key: string; version: num
   },
   async 'incidencia:create'(ctx) {
     const d = ctx.op.data;
-    const fotos = Array.isArray(d.fotos) ? d.fotos.slice(0, 4).map((f: unknown) => s(f, 400_000)) : [];
+    const fotos = Array.isArray(d.fotos) ? d.fotos.slice(0, 4).map((f: unknown) => s(f, 2_000_000)) : [];
+    for (const f of fotos) { const fp = imageProblem(f); if (fp) throw new Forbidden(`Foto rechazada: ${fp}`); }
     const prColor: Record<string, string> = { Alta: '#f1556c', Media: '#f6b93b', Baja: '#16c98d' };
     return [
       await append(ctx, 'incidenciasMovil', {
@@ -267,6 +271,9 @@ export async function applyOp(c: pg.PoolClient, user: DbUser, op: SyncOp) {
   const handler = handlers[`${op.tipo}:${op.action}`];
   if (!handler) throw new Forbidden(`Operación no soportada: ${op.tipo}:${op.action}`);
   if (op.action !== 'create' && !op.ref) throw new Forbidden('Falta ref para la actualización');
+  // Every embedded file in any record must be a real image (checked by content, not by name).
+  const bad = findInvalidUpload(op.data);
+  if (bad) throw new Forbidden(`Archivo rechazado: ${bad}`);
   const ins = await c.query(
     `INSERT INTO registros (client_uuid, action, tipo, usuario_id, data, captured_at) VALUES ($1, $2, $3, $4, $5, $6)
      ON CONFLICT (client_uuid, action) DO NOTHING RETURNING id`,

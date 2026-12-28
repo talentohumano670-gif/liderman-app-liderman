@@ -1,0 +1,68 @@
+name: Seguridad
+
+# Revisa vulnerabilidades conocidas en las librerías y analiza el código (CodeQL) en cada cambio y cada lunes.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 11 * * 1'   # lunes 06:00 Ecuador
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  dependencias:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [server, soc-dashboard]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: npm audit (${{ matrix.dir }})
+        working-directory: ${{ matrix.dir }}
+        run: npm audit --omit=dev --audit-level=high
+
+  pruebas-servidor:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: liderman
+          POSTGRES_PASSWORD: liderman
+          POSTGRES_DB: liderman_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U liderman" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+        working-directory: server
+      - name: Crear bases de prueba
+        run: for d in liderman_test2 liderman_test3 liderman_test4; do PGPASSWORD=liderman psql -h localhost -U liderman -d liderman_test -c "CREATE DATABASE $d"; done
+      - run: npx tsc --noEmit && npx tsx --test --test-concurrency=1 test/*.test.ts
+        working-directory: server
+        env:
+          TEST_DATABASE_URL: postgres://liderman:liderman@localhost:5432/liderman_test
+
+  codeql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v3

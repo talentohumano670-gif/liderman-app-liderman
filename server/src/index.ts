@@ -15,7 +15,14 @@ import { pushRoutes } from './push.ts';
 
 export async function buildApp() {
   const app = Fastify({ logger: { level: process.env.LOG_LEVEL || 'info' }, bodyLimit: 5 * 1024 * 1024, trustProxy: true });
-  await app.register(rateLimit, { global: false });
+  // Per-IP request limit for the whole API (abuse / brute force / scraping). Static files are not counted.
+  await app.register(rateLimit, {
+    global: true,
+    max: Number(process.env.RATE_LIMIT_PER_MIN || 600),
+    timeWindow: '1 minute',
+    allowList: req => !req.url.startsWith('/api/') || req.url.startsWith('/api/health'),
+    errorResponseBuilder: () => ({ statusCode: 429, error: 'Demasiadas solicitudes. Espere un momento e intente de nuevo.' }),
+  });
   // Security headers (OWASP A02): CSP, HSTS, X-Frame-Options, no sniffing, referrer policy.
   await app.register(helmet, {
     contentSecurityPolicy: {
