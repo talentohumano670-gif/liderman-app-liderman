@@ -1,12 +1,12 @@
 # App Liderman — imagen única: API + SOC web + app celular (PWA)
-FROM node:22-slim AS web
+FROM node:26-slim AS web
 WORKDIR /app/soc-dashboard
 COPY soc-dashboard/package*.json ./
 RUN npm ci
 COPY soc-dashboard/ ./
 RUN npx vite build
 
-FROM node:22-slim
+FROM node:26-slim
 WORKDIR /app
 ENV NODE_ENV=production PORT=8080 STATIC_DIR=/app/soc-dashboard/dist
 COPY server/package*.json server/
